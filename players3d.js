@@ -103,22 +103,21 @@ function paint(L){
   /* shorts */
   g.fillStyle=L.side;for(const s of[-1,1])poly([[s*.128,1.05],[s*.27,1.05],[s*.27,.56],[s*.198,.56]].map(p=>[sx(p[0]),sy(p[1])]),L.side);
   g.fillStyle=L.side;g.font=`700 44px ${F}`;g.fillText(L.no,sx(.115),sy(.70));g.fillStyle='#0003';g.fillRect(sx(0)-2,sy(1.0),4,120);
-  /* face. Coordinates are before the head is scaled up 1.17 about y 1.56 */
-  const hx=x=>fx(x*1.17),hy=y=>fy(1.56+(y-1.56)*1.17),brow=L.brow;g.save();g.beginPath();g.rect(516,0,508,700);g.clip();
-  if(L.stub){const q=g.createLinearGradient(0,hy(1.665),0,hy(1.635));q.addColorStop(0,brow+'00');q.addColorStop(1,brow+L.stub);g.fillStyle=q;g.beginPath();g.moveTo(hx(-.085),hy(1.69));g.quadraticCurveTo(hx(-.045),hy(1.645),hx(-.028),hy(1.655));g.lineTo(hx(.028),hy(1.655));g.quadraticCurveTo(hx(.045),hy(1.645),hx(.085),hy(1.69));g.lineTo(hx(.09),hy(1.575));g.lineTo(hx(-.09),hy(1.575));g.fill()}
-  g.fillStyle=L.lip;g.beginPath();g.moveTo(hx(-.0235),hy(1.6338));g.quadraticCurveTo(hx(-.008),hy(1.6445),hx(0),hy(1.6405));g.quadraticCurveTo(hx(.008),hy(1.6445),hx(.0235),hy(1.6338));g.quadraticCurveTo(hx(0),hy(1.6165),hx(-.0235),hy(1.6338));g.fill();
-  g.strokeStyle='#2a0f12c0';g.lineWidth=4;g.beginPath();g.moveTo(hx(-.023),hy(1.6335));g.quadraticCurveTo(hx(0),hy(1.6352),hx(.023),hy(1.6335));g.stroke();
-  for(const s of[-1,1]){g.strokeStyle=brow;g.lineCap='round';g.lineWidth=13;g.beginPath();g.moveTo(hx(s*.0135),hy(1.7125));g.quadraticCurveTo(hx(s*.032),hy(1.7225),hx(s*.047),hy(1.7135));g.stroke();
-    g.strokeStyle='#1a0d10';g.lineWidth=5.5;g.beginPath();g.moveTo(hx(s*.0175),hy(1.6965));g.quadraticCurveTo(hx(s*.031),hy(1.7055),hx(s*.0445),hy(1.6975));g.stroke();
-    g.fillStyle='#e9e0d9';g.beginPath();g.ellipse(hx(s*.0305),hy(1.6958),21,9,0,0,7);g.fill();
-    g.fillStyle=L.iris;g.beginPath();g.arc(hx(s*.0302),hy(1.6965),10.5,0,7);g.fill();g.fillStyle='#0b0608';g.beginPath();g.arc(hx(s*.0302),hy(1.6965),6,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(hx(s*.0302)-4,hy(1.6995),2.6,0,7);g.fill();
-    g.fillStyle='#2a0f1290';g.beginPath();g.ellipse(hx(s*.0062),hy(1.6582),5,3.4,0,0,7);g.fill()}
+  /* an anime face: big eyes with a heavy lash line, thin brows, a small mouth. Coordinates are before the head is scaled up 1.3 about y 1.565 */
+  const hx=x=>fx(x*1.30),hy=y=>fy(1.565+(y-1.565)*1.30);g.save();g.beginPath();g.rect(516,0,508,700);g.clip();
+  if(L.stub){g.fillStyle=L.brow+'2c';g.beginPath();g.moveTo(hx(-.07),hy(1.655));g.quadraticCurveTo(hx(0),hy(1.632),hx(.07),hy(1.655));g.lineTo(hx(.07),hy(1.585));g.lineTo(hx(-.07),hy(1.585));g.fill()}
+  for(const s of[-1,1]){const X=u=>hx(s*(.0335+u)),Y=v=>hy(1.6905+v),eye=()=>{g.beginPath();g.moveTo(X(-.0165),Y(.004));g.quadraticCurveTo(X(-.010),Y(.0195),X(.004),Y(.0190));g.quadraticCurveTo(X(.0175),Y(.0170),X(.0195),Y(.0030));g.quadraticCurveTo(X(.0165),Y(-.0165),X(.002),Y(-.0175));g.quadraticCurveTo(X(-.0140),Y(-.0165),X(-.0165),Y(.004))};
+    g.save();eye();g.fillStyle='#ffffff';g.fill();g.clip();const q=g.createLinearGradient(0,Y(.016),0,Y(-.016));q.addColorStop(0,'#12090f');q.addColorStop(.45,L.iris);q.addColorStop(1,L.iris2||L.iris);g.fillStyle=q;g.beginPath();g.ellipse(X(-.0005),Y(.0005),23,34,0,0,7);g.fill();g.fillStyle='#0a0508';g.beginPath();g.ellipse(X(-.0005),Y(.0025),10,16,0,0,7);g.fill();
+    g.fillStyle='#fff';g.beginPath();g.ellipse(X(-.0005)-8,Y(.0085),8,9,0,0,7);g.fill();g.beginPath();g.ellipse(X(-.0005)+9,Y(-.0075),4.5,5,0,0,7);g.fill();g.fillStyle='#2a183066';g.fillRect(X(0)-60,Y(.0200),120,9);g.restore();
+    g.strokeStyle='#1a0d14';g.lineCap='round';g.lineWidth=9;g.beginPath();g.moveTo(X(-.0170),Y(.0055));g.quadraticCurveTo(X(-.010),Y(.0205),X(.005),Y(.0200));g.quadraticCurveTo(X(.0185),Y(.0175),X(.0225),Y(.0040));g.stroke();g.lineWidth=3;g.beginPath();g.moveTo(X(-.006),Y(-.0178));g.lineTo(X(.0110),Y(-.0170));g.stroke();
+    g.strokeStyle=L.brow;g.lineWidth=9;g.beginPath();g.moveTo(X(-.0190),Y(.0250));g.quadraticCurveTo(X(.004),Y(.0350),X(.0225),Y(.0300));g.stroke()}
+  g.strokeStyle='#5a2320';g.lineWidth=5;g.beginPath();g.moveTo(hx(-.0140),hy(1.6335));g.quadraticCurveTo(hx(0),hy(1.6300),hx(.0140),hy(1.6335));g.stroke();
   g.restore();
   return c;
 }
 /* look: colours, number, and the head pieces to draw */
 function look(o){o.col={};for(const k of['skin','shirt','shorts','sock','boot','sole','hair','glove','glove2','trim'])o.col[k]=lin(o[k]||'#ffffff');
-  o.list=['jersey','shorts','collar','head','eyes',...o.head,'leg','sock','boot',...(o.gk?['sleeve','glove']:['arm','hand'])];looks.push(o);return o}
+  o.list=['jersey','shorts','collar','head',...o.head,'leg','sock','boot',...(o.gk?['sleeve','glove']:['arm','hand'])];looks.push(o);return o}
 function bones(){return{r:new Float32Array(N*4),d:new Float32Array(N*4),ca:new Float32Array(28),cb:new Float32Array(28)}}
 
 return{look,looks,bones,solve,mixPose,part,paint,MATOF,LIMB,BONES:N};
