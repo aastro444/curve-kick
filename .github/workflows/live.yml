@@ -1,0 +1,39 @@
+# Records the commentators and the crowd with Qwen3-TTS (Apache 2.0) and commits the takes to this branch.
+name: Record live commentary
+on:
+  push:
+    branches: [voice]
+    paths: [live/perform.py, .github/workflows/live.yml]
+permissions:
+  contents: write
+jobs:
+  perform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        who: [kenji, goro, taiga, fans]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - run: |
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q qwen-tts soundfile faster-whisper
+      - run: python -u live/perform.py ${{ matrix.who }}
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with: {name: "takes-${{ matrix.who }}", path: live/takes, if-no-files-found: ignore}
+  keep:
+    needs: perform
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with: {path: live/takes, pattern: "takes-*", merge-multiple: true}
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add live && git commit -m "Live takes" && git pull --rebase && git push
