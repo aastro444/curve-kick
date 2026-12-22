@@ -59,6 +59,8 @@ def perform(phrase, hold, heat, sid, k):
         for m in p['moras']:
             i = next(j for j, x in enumerate(flat) if x is m)
             if m['pitch'] > 0: m['pitch'] += h['lift'] * .5 + k * .03
+            if m['consonant_length']: m['consonant_length'] = max(m['consonant_length'] * (1.5 if i == 0 else 1.25), .085 if i == 0 else .05)      # bite on every consonant, most of all the first
+            if i == 0: m['vowel_length'] *= 1.2
             out.append(m)
             if i in hold:                    # hold the vowel as a run of short ones that swell up and then fall, with a little shake
                 v = m['vowel'].lower() if m['vowel'] in 'AIUEO' else m['vowel']; m['vowel'] = v; secs = hold[i] * h['speed']; n = max(1, round(secs / .13)); peak = max(top + h['lift'], m['pitch'] if m['pitch'] > 0 else top)
@@ -67,7 +69,7 @@ def perform(phrase, hold, heat, sid, k):
                     u = (z + 1) / n; bend = min(1, u / .35) if u < .7 or not last else 1 - (u - .7) / .3 * .9
                     out.append(dict(text='ー', consonant=None, consonant_length=None, vowel=v, vowel_length=secs / n, pitch=peak - .16 + .18 * bend + .018 * math.sin(z * 2.6)))
         p['moras'] = out; p['accent'] = min(p['accent'], len(out)); p['is_interrogative'] = False; p['pause_mora'] = None
-    q.update(speedScale=h['speed'], pitchScale=h['pitch'], intonationScale=h['tone'], volumeScale=1.4, prePhonemeLength=.03, postPhonemeLength=.06, outputSamplingRate=24000, outputStereo=False)
+    q.update(speedScale=h['speed'], pitchScale=h['pitch'], intonationScale=h['tone'], volumeScale=1.4, prePhonemeLength=.12, postPhonemeLength=.06, outputSamplingRate=24000, outputStereo=False)
     return post('/synthesis', q, speaker=sid, enable_interrogative_upspeak='false')
 os.makedirs('voice/takes', exist_ok=True)
 import io
