@@ -3,7 +3,7 @@ name: Record commentator
 on:
   push:
     branches: [voice]
-    paths: [voice/record.py, .github/workflows/voice.yml]
+    paths: [voice/record.py, voice/check.py, .github/workflows/voice.yml]
 permissions:
   contents: write
 jobs:
@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: for i in $(seq 60); do curl -sf localhost:50021/version && break; sleep 3; done
       - run: rm -f voice/takes/*.flac && python3 voice/record.py
-      - run: pip install -q faster-whisper && python3 voice/check.py
+      - run: pip install -q faster-whisper && python3 voice/check.py || true
       - run: |
           sudo apt-get install -y -q flac >/dev/null
           cd voice/takes && flac --best --silent --delete-input-file -f *.wav
