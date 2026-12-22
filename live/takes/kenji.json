@@ -279,5 +279,69 @@
 "secs": 4.26,
 "heard": "試合終了! 新記録だー!",
 "match": 1.0
+},
+"pk-0": {
+"pitch": 338,
+"top": 472,
+"bite": 0.3,
+"secs": 3.24,
+"heard": "さあ、運命のPK戦だー!",
+"match": 0.78
+},
+"match-0": {
+"pitch": 475,
+"top": 500,
+"bite": 1.8,
+"secs": 4.24,
+"heard": "これを決めれば勝利だー!",
+"match": 1.0
+},
+"must-0": {
+"pitch": 343,
+"top": 480,
+"bite": 1.1,
+"secs": 2.62,
+"heard": "止めるしかないぞー!",
+"match": 1.0
+},
+"sudden-0": {
+"pitch": 390,
+"top": 453,
+"bite": 2.6,
+"secs": 2.58,
+"heard": "サドンです、突入だー!",
+"match": 0.75
+},
+"g-usa-0": {
+"pitch": 480,
+"top": 558,
+"bite": 5.1,
+"secs": 2.15,
+"heard": "アメリカ決めたー!",
+"match": 1.0
+},
+"g-jpn-0": {
+"pitch": 471,
+"top": 511,
+"bite": 1.7,
+"secs": 2.18,
+"heard": "ニッポー、キメたー!",
+"match": 0.62
+},
+"w-usa-0": {
+"pitch": 500,
+"top": 522,
+"bite": 5.2,
+"secs": 3.13,
+"heard": "アメリカの勝利だー!",
+"match": 1.0
+},
+"w-jpn-0": {
+"pitch": 449,
+"top": 462,
+"bite": -0.1,
+"secs": 2.5,
+"heard": "日本の勝利だー!",
+"match": 0.57
 }
 }
