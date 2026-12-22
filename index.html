@@ -69,6 +69,9 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 #msg.show{opacity:1}
 #msg strong{display:block;margin-top:6px;-webkit-text-stroke:.14em #14101f;paint-order:stroke fill;font:italic 800 clamp(30px,8.6vw,48px)/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:-.01em;}
 #msg b{display:block;font:400 clamp(56px,17.4vw,128px)/1 "Dela Gothic One","Hiragino Sans","Noto Sans JP",sans-serif;color:#fff;-webkit-text-stroke:.16em #14101f;paint-order:stroke fill;filter:drop-shadow(0 6px 0 #14101f);transform:rotate(-6deg) skewX(-6deg);white-space:nowrap}
+#cut{position:absolute;left:-6%;right:-6%;top:57%;height:clamp(96px,15.5vh,150px);pointer-events:none;opacity:0;transform:rotate(-4deg);border:solid #14101f;border-width:6px 0;box-shadow:0 0 0 3px #fff,0 10px 30px #0008;overflow:hidden}
+#cut svg{display:block;width:100%;height:100%}#cut.go{animation:cut 1.05s cubic-bezier(.2,.9,.2,1) both}#cut.go .in{animation:cutin 1.05s cubic-bezier(.1,.9,.2,1) both}
+@keyframes cut{0%{opacity:1;clip-path:inset(0 0 0 100%)}16%,78%{opacity:1;clip-path:inset(0 0 0 0)}100%{opacity:1;clip-path:inset(0 100% 0 0)}}@keyframes cutin{0%{transform:translateX(26%)}20%{transform:translateX(1.5%)}80%{transform:translateX(-1.5%)}100%{transform:translateX(-20%)}}
 #msg.goal b{color:var(--sun)}#msg.goal.show b{animation:shonen .5s cubic-bezier(.16,1.4,.3,1)}
 #msg:not(.goal).show b{animation:slam .3s cubic-bezier(.16,1.3,.3,1)}
 @keyframes shonen{0%{transform:rotate(-16deg) skewX(-6deg) scale(3);opacity:0}55%{transform:rotate(-3deg) skewX(-6deg) scale(.94);opacity:1}100%{transform:rotate(-6deg) skewX(-6deg)}}
@@ -165,6 +168,7 @@ body.pens .right{margin-left:auto}body.pens #msg{top:calc(108px + env(safe-area-
 </style>
 <div id="snd" hidden><button role="switch" id="sw-m" aria-checked="true">Music<i></i></button><button role="switch" id="sw-v" aria-checked="true">Commentator<i></i></button><button id="voice">Voice<b id="vname"></b></button><button role="switch" id="sw-s" aria-checked="true">Sound effects<i></i></button><button id="quit">Main menu</button><small id="credit"></small></div>
 <div id="msg" role="status" aria-live="polite"><b lang="ja"></b><strong></strong><span></span></div>
+<div id="cut" aria-hidden="true"></div>
 <div id="replay">Replay</div>
 <div id="speed"><small id="kmh">Ball speed</small><p><b id="mph">0</b>mph</p><i></i></div>
 <div id="cap" aria-live="polite"><svg id="capface" viewBox="0 0 120 124" data-e="calm" data-m="0" aria-hidden="true"></svg><div><p id="capja" lang="ja"></p><small id="capen"></small></div></div>
@@ -249,7 +253,7 @@ function setPens(){
     const m=random(),side=random()<.5?-1:1;PK.aim=m<.11?{x:rnd(-.5,.5),y:rnd(.6,1.7)}:m<.18?(random()<.5?{x:side*rnd(3.85,4.4),y:rnd(.5,1.8)}:{x:side*rnd(.6,2.8),y:rnd(2.75,3.3)}):{x:side*rnd(1.7,3.2),y:rnd(.25,2.0)};
   }else{keeper.V=6.9;keeper.early=true;keeper.guess={right:random()<.33,x:random()<.18?0:(random()<.5?-1:1)*rnd(2,2.8),y:rnd(.5,1.6)}}
   $('tiptext').textContent=n?'':t?'Slide your finger to move his gloves. Get them to the red mark.':'Swipe up from the ball to shoot.';$('tip').className=n?'off':'';
-  const u=$('turn');u.textContent=t?'You are in goal':'You shoot';u.className=t?'show def':'show';
+  $('cut').className='';const u=$('turn');u.textContent=t?'You are in goal':'You shoot';u.className=t?'show def':'show';
 }
 /* their shot. It gets a little quicker as the shootout goes on */
 function strike(){const m=PK.aim,n=PK.k[1].length;S.state='aim';shoot(m.x,m.y,rnd(21,24)+min(4,n*.5),rnd(-.5,.5))}
@@ -460,9 +464,18 @@ function pkResult(kind){
   const win=decided(PK.k),el=$('msg');el.children[0].textContent=SFX[kind];el.children[1].textContent=kind;
   el.children[2].textContent=win>=0?PK.team[win].name+(win?' wins it':' wins it!'):goal?T.name+' scores':t?(kind==='Saved'?'What a save!':T.name+' misses'):{Saved:'Keeper got there',Post:'So close',Over:'Aim a touch lower',Wide:'Aim a touch closer','Too soft':'Swipe faster'}[kind]||'';
   el.className='';void el.offsetWidth;el.className=good?'show goal':'show';
+  if(good&&!calm){const T0=PK.team[0];cutIn(t?T0.gk:T0.looks[(PK.k[0].length-1)%T0.looks.length],T0.color)}
   if(good){cheer=1;sfx.cheer();sfx.win();if(!calm)confetti()}else{sfx.groan();sfx.lose()}
   Booth.say(goal?Booth.has('g-'+T.id)&&random()<.6?'g-'+T.id:shot.post?'inoff':abs(shot.bend)>1.1?'bend':'goal':kind,3);pkHud();
 }
+/* the hero's eyes, close up, in a slash across the screen */
+function cutIn(L,col){
+  const e=s=>{const X=x=>200+s*x;return`<path d="M${X(24)} 62C${X(34)} 40 ${X(78)} 30 ${X(104)} 50 ${X(100)} 74 ${X(84)} 86 ${X(62)} 86 ${X(42)} 85 ${X(29)} 77 ${X(24)} 62z" fill="#fff"/><g clip-path="url(#ce${s})"><ellipse cx="${X(62)}" cy="62" rx="21" ry="27" fill="${L.iris}"/><ellipse cx="${X(62)}" cy="72" rx="15" ry="14" fill="${L.iris2}"/><ellipse cx="${X(62)}" cy="60" rx="8.500" ry="13" fill="#0a0508"/><ellipse cx="${X(62)-8}" cy="51" rx="6.500" ry="7.500" fill="#fff"/><circle cx="${X(62)+9}" cy="74" r="3.600" fill="#fff"/><path d="M${X(20)} 60C${X(34)} 38 ${X(78)} 28 ${X(108)} 50V30H${X(20)}z" fill="#2a1830" opacity=".35" transform="translate(0 7)"/></g>
+    <clipPath id="ce${s}"><path d="M${X(24)} 62C${X(34)} 40 ${X(78)} 30 ${X(104)} 50 ${X(100)} 74 ${X(84)} 86 ${X(62)} 86 ${X(42)} 85 ${X(29)} 77 ${X(24)} 62z"/></clipPath><path d="M${X(19)} 66C${X(30)} 38 ${X(80)} 25 ${X(114)} 46L${X(105)} 54C${X(80)} 36 ${X(38)} 44 ${X(19)} 66z" fill="#14101f"/><path d="M${X(44)} 88Q${X(66)} 94 ${X(88)} 82" stroke="#14101f" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M${X(13)} 42L${X(112)} 12 ${X(118)} 21 ${X(20)} 54z" fill="${L.brow}" stroke="#14101f" stroke-width="2.500" stroke-linejoin="round"/>`};
+  let rays='';for(let i=0;i<34;i++){const y=rnd(-4,124),x=rnd(-60,300),w=rnd(60,260);rays+=`<path d="M${x} ${y}l${w} ${rnd(.6,2.6)} ${-w} ${rnd(.6,2.6)}z" fill="#fff" opacity="${rnd(.25,.8)}"/>`}
+  let hair='M-10 -20H410V14';for(let i=0;i<9;i++){const x=400-i*50;hair+=`L${x-14} ${rnd(20,30)} ${x-24+rnd(-6,6)} ${i>2&&i<6?rnd(28,40):rnd(44,70)} ${x-36} ${rnd(12,20)}`}hair+='z';
+  $('cut').innerHTML=`<svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice"><path fill="${col}" d="M-50-50h500v220H-50z"/>${rays}<g class="in"><path d="M66-30H334L322 70 276 150H124L78 70z" fill="${L.skin}"/><path d="M66-30H334L330 30Q200 58 70 30z" fill="#7a2a3a" opacity=".22"/><path d="M322 70 334-30H306L298 60 250 150H276z" fill="#7a2a3a" opacity=".25"/><path d="M203 74l8 20-13 3" fill="none" stroke="#7a3a34" stroke-width="3" stroke-linecap="round"/><path d="M128 98l16-6M134 104l14-5M256 92l16 6M252 99l14 5" stroke="#e0563f" stroke-width="3" opacity=".7" stroke-linecap="round"/>${e(1)}${e(-1)}<path d="${hair}" transform="translate(0 -4) scale(1 .82)" fill="${L.hair}" stroke="#14101f" stroke-width="4" stroke-linejoin="round"/></g></svg>`;
+  const c=$('cut');c.className='';void c.offsetWidth;c.className='go'}
 /* what he has to say before a kick depends on what is riding on it */
 function pkCall(){const t=PK.turn,n=PK.k[0].length,m=PK.k[1].length;
   const k=!nKicks()?'pk':n===m&&n===5?'sudden':ifKick(t,1)===t?(t?'must':'match'):ifKick(t,0)===1-t?(t?'':'last'):'';if(k)Booth.say(Booth.has(k)?k:{pk:'pen',match:'wait',sudden:'last'}[k],2)}
@@ -470,7 +483,7 @@ function pkEnd(){
   const w=decided(PK.k),T=PK.team[w],[a,b]=PK.k.map(sum);S.state='over';S.t=0;PK.over=true;showSpeed();$('msg').className='';$('turn').className='';bits=[];cheer=1;
   $('poh').innerHTML=`<b lang="ja">${w?'敗戦':'勝利！'}</b>${T.name} wins`;$('pres').innerHTML=flag(PK.team[0])+`<span>${a} – ${b}</span>`+flag(PK.team[1]);
   $('pod').textContent=(PK.k[0].length>5?'Decided in sudden death. ':'')+'You made '+PK.saves+(PK.saves===1?' save.':' saves.');
-  $('pover').hidden=false;sfx.whistle(3);sfx.cheer();Booth.say(Booth.has('w-'+T.id)?'w-'+T.id:'full',4);if(!calm&&!w)party=clock;$('rematch').focus({preventScroll:true});
+  $('pover').hidden=false;sfx.whistle(3);sfx.cheer();Booth.say(Booth.has('w-'+T.id)?'w-'+T.id:'full',4);if(!calm&&!w)party=clock;$('cut').className='';$('rematch').focus({preventScroll:true});
 }
 let party=-9;
 function save(){if(S.score>S.best){S.best=S.score;try{localStorage.setItem('curvekick.best',S.best)}catch{}}}
@@ -484,10 +497,12 @@ function next(){
 }
 function startPens(me,op){
   PK.team=[me,op].map(i=>{const T=TEAMS[i];if(!T.looks){T.looks=T.squad.map(p=>P3.look({...T.kit,...p,team:T.name.toUpperCase()}));T.gk=P3.look({gk:1,...T.gk,...T.keeper})}return T});
-  Object.assign(PK,{on:true,k:[[],[]],over:false,saves:0,ids:[me,op]});S.mode='pens';S.kick=1;S.state='aim';for(const i of['pick','intro','over','pover'])$(i).hidden=true;document.body.className='pens';bits=[];cheer=0;newKick();sfx.whistle(1);pkCall();cv.focus({preventScroll:true});
+  Object.assign(PK,{on:true,k:[[],[]],over:false,saves:0,ids:[me,op]});S.mode='pens';S.kick=1;S.state='aim';for(const i of['pick','intro','over','pover'])$(i).hidden=true;document.body.className='pens';bits=[];cheer=0;venue();newKick();sfx.whistle(1);pkCall();cv.focus({preventScroll:true});
 }
+/* free kicks are an afternoon game; the shootout is under the floodlights, with both sets of supporters in */
+function venue(){const pk=PK.on;Stage.night=pk?1:0;Stage.fans(pk?PK.team.map(T=>({looks:T.looks,shirts:T.fans,flag:T.flag})):null,fanPose,pk?PK.team.map(T=>T.id).join():'')}
 function toMenu(){
-  Booth.quiet();PK.on=false;S.mode='';Object.assign(S,{score:0,kick:1,lives:LIVES,streak:0,goals:0,fast:0});for(const i of['pick','over','pover'])$(i).hidden=true;panel(false);bits=[];cheer=0;
+  Booth.quiet();PK.on=false;S.mode='';$('cut').className='';venue();Object.assign(S,{score:0,kick:1,lives:LIVES,streak:0,goals:0,fast:0});for(const i of['pick','over','pover'])$(i).hidden=true;panel(false);bits=[];cheer=0;
   newKick();$('tip').className='off';intro=0;S.state='title';Stage.plant(spot);document.body.className='title';$('intro').hidden=false;
 }
 $('omenu').onclick=$('pmenu').onclick=$('quit').onclick=toMenu;$('rematch').onclick=()=>startPens(...PK.ids);
@@ -664,7 +679,10 @@ function figures(){
 const soft=(x,y,z,r,c,a,s=1)=>[x,y,z,r,c[0],c[1],c[2],a,0,1,s,0];
 function sprites(){
   const o=[];
-  if(S.state==='fly'||S.state==='replay')for(let i=1;i<trail.length;i++){const a=trail[i-1],b=trail[i],t=i/trail.length;for(let k=0;k<3;k++){const u=k/3;o.push(soft(lerp(a[0],b[0],u),lerp(a[1],b[1],u),lerp(a[2],b[2],u),R*(.25+.75*t),[1.1,1.05,.95],t*t*.13))}}
+  if(S.state==='fly'||S.state==='replay')for(let i=1;i<trail.length;i++){const a=trail[i-1],b=trail[i],t=i/trail.length;for(let k=0;k<3;k++){const u=k/3;
+    if(shot&&shot.v>26.5&&!shot.out){if(i<trail.length-16)continue;for(let m=0;m<3;m++){const w=(k+m/3)/3,q=1-(trail.length-i-w)/16,j=(1-q)*.07,x=lerp(a[0],b[0],w)+sin(i*2.1+w*6+clock*23)*j,y=lerp(a[1],b[1],w)+(1-q)*.10+cos(i*1.7+w*5+clock*19)*j,z=lerp(a[2],b[2],w);if(q<=0)continue;      // a hard one leaves fire behind it
+      o.push(soft(x,y,z,.07+.21*q,[1.9,.26,.03],q*q*.34),soft(x,y,z,.03+.15*q,[2.4,1.0,.10],q*q*.46));if(q>.55)o.push(soft(x,y,z,.10*q,[2.8,2.5,1.6],(q-.55)*1.4))}}
+    else o.push(soft(lerp(a[0],b[0],u),lerp(a[1],b[1],u),lerp(a[2],b[2],u),R*(.25+.75*t),[1.1,1.05,.95],t*t*.13))}}
   for(const b of bits)o.push([b.x,b.y,b.z,b.w,...b.c,min(1,b.life*2),b.r,b.air?.25+.75*abs(cos(b.r*1.7)):.6,0,0]);
   if(S.state==='aim'){
     let a=null;if(key.on)a=[key.x,key.y,23,key.c];else if(swipe&&swipe.p.length>1)a=readSwipe(swipe.p,320);
@@ -772,7 +790,7 @@ const start=async d=>{
   const again=!!(d&&d.s&&d.s.lives>0);if(again)Object.assign(S,d.s,{best:max(S.best,d.s.best||0)});
   document.body.className='title';await new Promise(r=>setTimeout(r,30));
   try{await Promise.race([Promise.all([document.fonts.load('800 40px "Barlow Condensed"'),document.fonts.load('italic 800 40px "Barlow Condensed"')]),new Promise(r=>setTimeout(r,1500))])}catch{}
-  const redo=()=>{size();if(spot){Stage.moveTarget(target);plantGrass()}};
+  const redo=()=>{venue();size();if(spot){Stage.moveTarget(target);plantGrass()}};
   if(!P3||!self.PLAYER_DATA||!Stage.init($('gl'),LOOKS,fanPose,redo)){$('introtext').textContent='This game needs WebGL 2, and this browser has it turned off or does not support it. Try a current version of Safari, Chrome, Edge or Firefox.';$('play').hidden=$('pens').hidden=true;return}
   const ro=new ResizeObserver(size);ro.observe($('game'));size();newKick();$('tip').className='off';intro=0;
   if(again)play();else{S.state='title';Stage.plant(spot);$('intro').className='sheet';$('play').disabled=$('pens').disabled=false;$('play').textContent='Free kicks'}
