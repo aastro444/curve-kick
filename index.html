@@ -238,14 +238,14 @@ function newKick(){
   $('msg').className='';$('replay').className='';
   $('tiptext').textContent=pen?'Penalty. No wall, but the keeper guesses early.':n===1?'Swipe up from the ball. Bend the swipe to bend the shot.':n===2?'A faster swipe is a harder shot. A slower one clears the wall.':n===3?'Score 3 in a row to win back a miss.':n===7?'Careful, the wall jumps now. You can sneak it under.':'';
   $('tip').className=$('tiptext').textContent?'':'off';
-  if(pk)setPens();
+  if(pk){setPens();if(nKicks()&&!calm)intro=.5;for(const b of bits)b.life=min(b.life,.7);Booth.ease()}      // straight on to the next kick
   showSpeed();cam.push=0;place();if(!pk)Stage.moveTarget(target);plantGrass();hud();
 }
 /* one kick of the shootout: who takes it, who is in goal, and what the screen says */
 function setPens(){
   const t=PK.turn,n=PK.k[t].length;keeper.look=PK.team[1-t].gk;keeper.x=keeper.x0=keeper.hx=0;
   if(t){                                         // they shoot, you save
-    keeper.user=true;keeper.guess=null;PK.D=rnd(.95,1.15);PK.hold=n?1:2.3;S.state='wait';
+    keeper.user=true;keeper.guess=null;PK.D=rnd(.95,1.15);PK.hold=n?.65:2.3;S.state='wait';
     const m=random(),side=random()<.5?-1:1;PK.aim=m<.11?{x:rnd(-.5,.5),y:rnd(.6,1.7)}:m<.18?(random()<.5?{x:side*rnd(3.85,4.4),y:rnd(.5,1.8)}:{x:side*rnd(.6,2.8),y:rnd(2.75,3.3)}):{x:side*rnd(1.7,3.2),y:rnd(.25,2.0)};
   }else{keeper.V=6.9;keeper.early=true;keeper.guess={right:random()<.33,x:random()<.18?0:(random()<.5?-1:1)*rnd(2,2.8),y:rnd(.5,1.6)}}
   $('tiptext').textContent=n?'':t?'Slide your finger to move his gloves. Get them to the red mark.':'Swipe up from the ball to shoot.';$('tip').className=n?'off':'';
@@ -554,7 +554,7 @@ const panel=v=>{if(v)showVoice();$('snd').hidden=!v;$('mute').setAttribute('aria
 document.addEventListener('visibilitychange',()=>{sfx.sleep(document.hidden);if(document.hidden)Booth.quiet()});
 
 /* ---------- input ---------- */
-const tapOn=()=>S.state==='replay'&&replay.t>.25||S.state==='fly'&&shot.out&&shot.wait>(PK.on?1.1:.6);let flick=null;
+const tapOn=()=>S.state==='replay'&&replay.t>.25||S.state==='fly'&&shot.out&&shot.wait>(PK.on?.45:.6);let flick=null;
 const at=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top,t:e.timeStamp}};
 cv.addEventListener('pointerdown',e=>{
   if(!$('snd').hidden){panel(false);return}
@@ -751,7 +751,7 @@ function tick(dt){
     trail.push([ball.x,ball.y,ball.z]);if(trail.length>26||shot.out&&trail.length>2)trail.splice(0,shot.out?2:1);
     if(rec.length<420)rec.push({T:clock,t:S.t,b:[ball.x,ball.y,ball.z],m:[...ball.m],k:{x0:keeper.x0,hx:keeper.hx,hy:keeper.hy,go:keeper.go,land:keeper.land,load:keeper.load,post:keeper.post,won:keeper.won},w:wall.map(p=>p.y),n:[net.a,net.e],out:shot.scored});
     if(!calm){const go=clamp((ball.z-spot.z)*.2,0,3.2);if(!shot.wallHit)cam.push+=(max(cam.push,go)-cam.push)*(1-exp(-dt*6));moveCam()}
-    if(shot.out){shot.wait+=dt;keeper.won=shot.out==='Saved';if(shot.out!=='Blocked'&&shot.wait>.75&&(!keeper.go||keeper.land))keeper.post=min(1,keeper.post+dt*2.4);if(shot.out==='Goal'&&big&&!calm&&shot.wait>1.5)startReplay();else if(shot.wait>(PK.on?2.4:1.9))next()}
+    if(shot.out){shot.wait+=dt;keeper.won=shot.out==='Saved';if(shot.out!=='Blocked'&&shot.wait>.75&&(!keeper.go||keeper.land))keeper.post=min(1,keeper.post+dt*2.4);if(shot.out==='Goal'&&big&&!calm&&shot.wait>1.5)startReplay();else if(shot.wait>(PK.on&&decided(PK.k)<0?1.15:1.9))next()}
   }
 }
 function frame(t){

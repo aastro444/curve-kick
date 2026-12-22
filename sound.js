@@ -104,5 +104,5 @@ function say(key,rank=1){
 }
 const man=()=>MEN.find(m=>m[0]===who);
 function nextVoice(){who=MEN[(MEN.indexOf(man())+1)%MEN.length][0];load(who);dress();busy=0;say('goal',3);return who}
-return{init,say,LINES,TAKES,has:k=>!!LINES[k],quiet(){speak.n++;hush();if(box){clearTimeout(timer);hide()}},set on(v){on=v;if(!v)this.quiet()},get on(){return on},nextVoice,set want(n){if(MEN.some(m=>m[0]===n)){who=n;load(n);if(face)dress()}},label:()=>man()[1],credit:'AI voices and crowd: Qwen3-TTS'};
+return{init,say,LINES,TAKES,has:k=>!!LINES[k],/* let the next result cut in on whatever is still being shouted */ease(){say.rank=Math.min(say.rank||0,2)},quiet(){speak.n++;hush();if(box){clearTimeout(timer);hide()}},set on(v){on=v;if(!v)this.quiet()},get on(){return on},nextVoice,set want(n){if(MEN.some(m=>m[0]===n)){who=n;load(n);if(face)dress()}},label:()=>man()[1],credit:'AI voices and crowd: Qwen3-TTS'};
 })();
