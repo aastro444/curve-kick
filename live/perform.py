@@ -17,6 +17,8 @@ LINES = {
  'three-0': '三連続ゴーール！！止まらなーーーい！！', 'six-0': '六連続！！信じられなーーーい！！', 'Saved-0': '止めたーーーー！！すごいぞーーー！！', 'Saved-1': 'うわあーーー！！スーパーセーブだーーー！！',
  'Blocked-0': 'ああーーー！！壁だーーー！！', 'Blocked-1': '壁が止めたーーー！！', 'Post-0': 'ポストだーーー！！おしいーーー！！', 'Over-0': 'ああーーー！！バーの上だーーー！！', 'Wide-0': '外れたーーー！！おしいーーー！！', 'Too soft-0': '弱いーー！！もっと強くーーー！！',
  'replay-0': 'もう一度、見てくれーーー！！', 'full-0': '試合終了ーーー！！熱い戦いだったーーー！！', 'best-0': '試合終了ーー！！新記録だーーーー！！',
+ 'pk-0': 'さあ！！運命の、ピーケー戦だーーー！！', 'match-0': 'これを決めれば、勝利だーーー！！', 'must-0': '止めるしかないぞーーー！！', 'sudden-0': 'サドンデス突入だーーー！！',
+ 'g-usa-0': 'アメリカ！！決めたーーー！！', 'g-jpn-0': 'ニッポン！！決めたーーー！！', 'w-usa-0': 'アメリカの！！勝利だーーーー！！', 'w-jpn-0': 'ニッポンの！！勝利だーーーー！！',
 }
 FANS = ['うおーーーーー！！', 'わあーーーーー！！', 'やったーーーー！！', 'いけーーーー！！', 'ああーーーー……。', 'うわあーーー！！', 'よっしゃーーー！！', 'いいぞーーー！！']
 FOLK = ['A Japanese man in his twenties in a football crowd, screaming with joy at the top of his lungs, hoarse.', 'A Japanese woman in her twenties in a football crowd, screaming excitedly, very loud.', 'A Japanese man in his forties in a football crowd, roaring in a deep hoarse voice, very loud.']
@@ -47,8 +49,11 @@ def hear(x, sr, text):
     n = int(len(x) * 16000 / sr); y = np.interp(np.arange(n) * sr / 16000, np.arange(len(x)), x).astype('f4'); seg, _ = ear.transcribe(np.concatenate([np.zeros(4000, 'f4'), y, np.zeros(4000, 'f4')]), language='ja', beam_size=3, condition_on_previous_text=False, initial_prompt='サッカー実況。ゴール、壁、キーパー、ポスト、シュート。')
     h = ''.join(s.text for s in seg)[:80]; return h, difflib.SequenceMatcher(None, clean(text), clean(h)).ratio()
 def worth(s, r): return min(r, .75) * 2 + min(s['pitch'], 380) / 380 + min(s['top'], 520) / 520 + np.clip(s['bite'] + 8, 0, 14) / 14
-log = {}; m = load('VoiceDesign'); best = None
-for k in range(5):
+log = json.load(open(f'{OUT}{WHO}.json')) if os.path.exists(f'{OUT}{WHO}.json') else {}; best = None
+if 'chosen' in log:                            # the voice exists: only the lines it has not performed yet
+    x, sr = sf.read(f"{OUT}{WHO}-ref{log['chosen']}.flac", dtype='float32'); best = (0, x, sr, log['chosen']); LINES = {k: v for k, v in LINES.items() if k not in log}; m = None
+else: m = load('VoiceDesign')
+for k in range(0 if best else 5):
     torch.manual_seed(100 + k); t0 = time.time(); w, sr = m.generate_voice_design(text=REF, language='Japanese', instruct=MEN[WHO], max_new_tokens=190); x = trim(w[0]); s = shout(x, sr); h, r = hear(x, sr, REF); v = worth(s, r); print('ref', k, s, round(r, 2), round(v, 2), h, round(time.time() - t0), 's', flush=True)
     sf.write(f'{OUT}{WHO}-ref{k}.flac', x, sr); log[f'ref{k}'] = dict(s, heard=h, match=round(r, 2))
     if s['secs'] > 3 and (best is None or v > best[0]): best = (v, x, sr, k)
