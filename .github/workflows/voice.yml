@@ -1,0 +1,27 @@
+# Records the commentator with VOICEVOX (open source Japanese text to speech) and commits the takes to this branch.
+name: Record commentator
+on:
+  push:
+    branches: [voice]
+    paths: [voice/record.py, .github/workflows/voice.yml]
+permissions:
+  contents: write
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      voicevox:
+        image: voicevox/voicevox_engine:cpu-latest
+        ports: ["50021:50021"]
+    steps:
+      - uses: actions/checkout@v4
+      - run: for i in $(seq 60); do curl -sf localhost:50021/version && break; sleep 3; done
+      - run: python3 voice/record.py
+      - run: |
+          sudo apt-get install -y -q flac >/dev/null
+          cd voice/takes && flac --best --silent --delete-input-file -f *.wav
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add voice && git commit -m "Commentator takes" && git push
