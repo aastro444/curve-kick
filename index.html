@@ -225,7 +225,7 @@ function newKick(){
   const s=first?1:random()<.5?-1:1;
   spot=pen?{x:0,z:-11}:{x:s*(first?3.6:rnd(1.5,8)),z:-(first?19:rnd(18,19+min(6,n*.5)))};
   ball={x:spot.x,y:R,z:spot.z,vx:0,vy:0,vz:0,ax:0,az:0,m:[1,0,0,0,1,0,0,0,1],wx:0,wy:0,wz:0};
-  wall=[];
+  if(!pk)weather();wall=[];
   if(!pen){
     const c=min(5,2+floor((n-1)/5)), tx=s*(GW+.3-.55*c), dx=tx-spot.x, dz=-spot.z, L=hypot(dx,dz), ux=dx/L, uz=dz/L;
     for(let i=0;i<c;i++){const o=(i-(c-1)/2)*.52;
@@ -240,7 +240,7 @@ function newKick(){
   target=pk?{x:99,y:0,r:0,hit:0}:{x:tx*2.95,y:first||random()<.55?1.85:.6,r:.46,hit:0};
   trail=[];rec=[];replay=null;shot=null;net.a=net.v=net.e=0;S.state='aim';S.t=0;idle=0;intro=calm?0:1;key.c=0;key.x=0;key.y=1.6;
   $('msg').className='';$('replay').className='';
-  $('tiptext').textContent=pen?'Penalty. No wall, but the keeper guesses early.':n===1?'Swipe up from the ball. Bend the swipe to bend the shot.':n===2?'A faster swipe is a harder shot. A slower one clears the wall.':n===3?'Score 3 in a row to win back a miss.':n===7?'Careful, the wall jumps now. You can sneak it under.':'';
+  $('tiptext').textContent=pen?'Penalty. No wall, but the keeper guesses early.':n===1?'Swipe up from the ball. Bend the swipe to bend the shot.':n===2?'A faster swipe is a harder shot. A slower one clears the wall.':n===3?'Score 3 in a row to win back a miss.':n===6?'The sun is going down.':n===7?'Careful, the wall jumps now. You can sneak it under.':n===11?'Here comes the rain.':n===16?'Snow! Out comes the orange ball.':'';
   $('tip').className=$('tiptext').textContent?'':'off';
   if(pk){setPens();if(nKicks()&&!calm)intro=.5;for(const b of bits)b.life=min(b.life,.7);Booth.ease()}      // straight on to the next kick
   showSpeed();cam.push=0;place();if(!pk)Stage.moveTarget(target);plantGrass();hud();
@@ -501,7 +501,10 @@ function startPens(me,op){
   Object.assign(PK,{on:true,k:[[],[]],over:false,saves:0,ids:[me,op]});S.mode='pens';S.kick=1;S.state='aim';for(const i of['pick','intro','over','pover'])$(i).hidden=true;document.body.className='pens';bits=[];cheer=0;venue();newKick();sfx.whistle(1);pkCall();cv.focus({preventScroll:true});
 }
 /* free kicks are an afternoon game; the shootout is under the floodlights, with both sets of supporters in */
-function venue(){const pk=PK.on;Stage.night=pk?1:0;Stage.fans(pk?PK.team.map(T=>({looks:T.looks,shirts:T.fans,flag:T.flag})):null,fanPose,pk?PK.team.map(T=>T.id).join():'')}
+/* free kicks move on every five kicks; a shootout is always at night and keeps whatever weather it drew */
+const SKIES=[['day',''],['sunset',''],['day','rain'],['day','snow']];let skyNow='day';
+function weather(){const w=PK.on?['night',PK.wx||'']:SKIES[floor((S.kick-1)/5)%4],k=w.join();if(k===skyNow)return;skyNow=k;Stage.sky(...w);sfx.rain(w[1]==='rain');steady=false;seen=0;was=null}
+function venue(){const pk=PK.on;if(pk){const w=['','rain','snow'].filter(x=>x!==PK.wx);PK.wx=w[floor(random()*w.length)]}weather();Stage.fans(pk?PK.team.map(T=>({looks:T.looks,shirts:T.fans,flag:T.flag})):null,fanPose,pk?PK.team.map(T=>T.id).join():'')}
 function toMenu(){
   Booth.quiet();PK.on=false;S.mode='';$('cut').className='';venue();Object.assign(S,{score:0,kick:1,lives:LIVES,streak:0,goals:0,fast:0});for(const i of['pick','over','pover'])$(i).hidden=true;panel(false);bits=[];cheer=0;
   newKick();$('tip').className='off';intro=0;S.state='title';Stage.plant(spot);document.body.className='title';$('intro').hidden=false;
@@ -522,7 +525,9 @@ const sfx=(()=>{
     master=a.createDynamicsCompressor();master.threshold.value=-7;master.knee.value=5;master.ratio.value=10;master.attack.value=.003;master.release.value=.16;master.connect(a.destination);   // nothing can overload, however much happens at once
     out=a.createGain();out.gain.value=on.s?.62:0;out.connect(master);mus=a.createGain();mus.gain.value=0;mus.connect(master);if(song)begin();
     noise=a.createBuffer(1,a.sampleRate*3,a.sampleRate);const d=noise.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=l*.6+(random()*2-1)*.4;d[i]=l*(.8+.2*sin(i/a.sampleRate*PI*2))}
-    stadium()};
+    stadium();if(wet)rain(true)};
+  /* steady rain: soft filtered noise under everything else */
+  let wet=false,drops=null;const rain=v=>{wet=v;if(!a)return;if(v&&!drops){const s=a.createBufferSource(),h=a.createBiquadFilter(),l=a.createBiquadFilter();drops=a.createGain();s.buffer=noise;s.loop=true;s.playbackRate.value=.83;h.type='highpass';h.frequency.value=700;l.type='lowpass';l.frequency.value=5200;drops.gain.value=0;s.connect(h).connect(l).connect(drops).connect(out);s.start()}if(drops)drops.gain.setTargetAtTime(v?.16:0,a.currentTime,.5)};
   /* the crowd: a looping bed that is always there, and roar, groan and swell on top. crowd.mp3 is hundreds of layered fans; plain noise stands in if it can't load */
   const CROWD={"bed":[0.4,14.0],"roar":[15.15,7.5],"groan":[23.0,3.4],"swell":[26.75,2.2]};let fans=null,bed=null,seats=null;
   const stadium=async()=>{
@@ -551,7 +556,7 @@ const sfx=(()=>{
     if(loop)e.gain.value=v;else{e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(v,t+at);e.gain.exponentialRampToValueAtTime(.0001,t+at+dur)}
     s.connect(f).connect(e).connect(out);s.start(t,random()*2);if(!loop)s.stop(t+at+dur+.05)};
   const tone=(f0,f1,v,dur,type='sine',w=0)=>{if(!a)return;const o=a.createOscillator(),e=a.createGain(),t=a.currentTime+w;o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);e.gain.setValueAtTime(v,t);e.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(e).connect(out);o.start(t);o.stop(t+dur+.02)};
-  return{boot,kick:s=>{tone(170,48,.8,.16);hiss(1800,.8,.22+s*.006,.004,.07)},thud:()=>{tone(120,50,.7,.14);hiss(700,1,.3,.004,.09)},
+  return{boot,rain,kick:s=>{tone(170,48,.8,.16);hiss(1800,.8,.22+s*.006,.004,.07)},thud:()=>{tone(120,50,.7,.14);hiss(700,1,.3,.004,.09)},
     turf:v=>{const k=min(1,v/7);tone(105,46,.55*k,.10);hiss(420,.8,.20*k,.003,.06)},
     post:()=>{tone(930,900,.35,.6);tone(1490,1470,.18,.45)},net:()=>hiss(3200,.7,.22,.02,.28),
     swell:()=>{settle();rise=crowd('swell',1)||null},cheer:()=>{settle();if(!crowd('roar',1.05,.9)){hiss(900,.5,.6,.18,2.6);hiss(1700,.8,.25,.3,1.8)}},groan:()=>{settle();if(!crowd('groan',1.1,.35))hiss(330,1.2,.5,.12,1.1)},
