@@ -87,6 +87,8 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 /* the commentator's text box, drawn like a handheld console's */
 #cap{position:absolute;z-index:2;left:50%;bottom:14px;width:min(430px,calc(100% - 24px));transform:translate(-50%,8px);display:flex;gap:10px;align-items:center;padding:7px 12px 7px 8px;background:#fbfbf2;color:#23233a;border-radius:7px;box-shadow:0 0 0 2px #fbfbf2,0 0 0 4px #3a5fb0,0 0 0 6px #14224a,0 10px 24px #0006;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
 #cap.show{opacity:1;transform:translate(-50%,0)}
+#cap.loud{box-shadow:0 0 0 2px #fbfbf2,0 0 0 4px #d3172e,0 0 0 6px #5a0a14,0 10px 24px #0006;animation:roar .42s linear}
+@keyframes roar{0%,100%{margin-left:0}15%,45%,75%{margin-left:-5px}30%,60%,90%{margin-left:5px}}
 #cap canvas{position:static;flex:none;width:48px;height:48px;border-radius:3px;image-rendering:pixelated}
 #cap p{margin:0;min-height:26px;font:400 21px/26px DotGothic16,"Hiragino Sans","Noto Sans JP",sans-serif;white-space:nowrap}
 #cap small{display:block;font-size:15px;line-height:18px;color:#5a5f7c}
@@ -96,6 +98,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 #snd{position:absolute;z-index:3;right:12px;top:74px;width:218px;padding:6px;border-radius:8px;background:#0b1512ee;box-shadow:inset 0 0 0 1px #ffffff1f,0 10px 30px #0007}
 #snd[hidden]{display:none}
 #snd button{display:flex;width:100%;height:46px;align-items:center;justify-content:space-between;padding:0 10px;background:none;color:#fff;font-size:18px;border-radius:5px}
+#snd b{font-weight:600;font-size:16px;color:var(--sun);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #snd i{width:44px;height:26px;border-radius:13px;background:#ffffff38;position:relative;transition:background .15s}
 #snd i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
 #snd [aria-checked=true] i{background:var(--sun)}#snd [aria-checked=true] i::after{transform:translateX(18px);background:var(--ink)}
@@ -115,7 +118,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 #intro.busy button{background:#ffffff2e;color:#fff}
 body.title #hud{opacity:0;transform:translateY(-16px)}
 </style>
-<div id="snd" hidden><button role="switch" id="sw-m" aria-checked="true">Music<i></i></button><button role="switch" id="sw-v" aria-checked="true">Commentator<i></i></button><button role="switch" id="sw-s" aria-checked="true">Sound effects<i></i></button></div>
+<div id="snd" hidden><button role="switch" id="sw-m" aria-checked="true">Music<i></i></button><button role="switch" id="sw-v" aria-checked="true">Commentator<i></i></button><button id="voice">Voice<b id="vname"></b></button><button role="switch" id="sw-s" aria-checked="true">Sound effects<i></i></button></div>
 <div id="msg" role="status" aria-live="polite"><strong></strong><span></span></div>
 <div id="replay">Replay</div>
 <div id="speed"><small id="kmh">Ball speed</small><p><b id="mph">0</b>mph</p><i></i></div>
@@ -368,7 +371,7 @@ const sfx=(()=>{
     noise=a.createBuffer(1,a.sampleRate*3,a.sampleRate);const d=noise.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=l*.6+(random()*2-1)*.4;d[i]=l*(.8+.2*sin(i/a.sampleRate*PI*2))}
     hiss(420,.6,.045,0,0,true)};
   const LOUD=.34;let low=0;
-  const level=(t=.12)=>{if(mus)mus.gain.setTargetAtTime(on.m?LOUD*(low?.42:1):0,a.currentTime,t)};
+  const level=(t=.12)=>{if(mus)mus.gain.setTargetAtTime(on.m?LOUD*(low?.26:1):0,a.currentTime,t)};
   /* theme.mp3 is one pass of the tune with half a second of its own end and start on either side, so looping inside it has no gap whatever padding the decoder adds */
   const PASS=92.30769;
   const begin=async()=>{
@@ -397,7 +400,8 @@ Booth.init({box:$('cap'),ja:$('capja'),en:$('capen'),face:$('capface'),blip:sfx.
 const snd={m:true,v:true,s:true};try{Object.assign(snd,JSON.parse(localStorage.getItem('curvekick.sound')||'{}'))}catch{}
 const setSnd=(k,v)=>{snd[k]=v;$('sw-'+k).setAttribute('aria-checked',v);if(k==='v')Booth.on=v;else sfx.set(k,v);$('mute').setAttribute('aria-pressed',!snd.m&&!snd.v&&!snd.s);try{localStorage.setItem('curvekick.sound',JSON.stringify(snd))}catch{}};
 for(const k of['m','v','s']){setSnd(k,!!snd[k]);$('sw-'+k).onclick=()=>{sfx.boot();setSnd(k,!snd[k])}}
-const panel=v=>{$('snd').hidden=!v;$('mute').setAttribute('aria-expanded',v)};$('mute').onclick=()=>panel($('snd').hidden);
+const showVoice=()=>$('vname').textContent=Booth.label();Booth.want=snd.voice;$('voice').onclick=()=>{sfx.boot();if(!snd.v)setSnd('v',true);const n=Booth.nextVoice();if(n){snd.voice=n;setSnd('v',true)}showVoice()};
+const panel=v=>{if(v)showVoice();$('snd').hidden=!v;$('mute').setAttribute('aria-expanded',v)};$('mute').onclick=()=>panel($('snd').hidden);
 document.addEventListener('visibilitychange',()=>{sfx.sleep(document.hidden);if(document.hidden)Booth.quiet()});
 
 /* ---------- input ---------- */
@@ -516,7 +520,7 @@ function camera(){
 }
 /* ---------- slow-motion replay of the good ones ---------- */
 function startReplay(){
-  const goal=rec.findIndex(f=>f.out),from=max(0,goal-Math.round(goal*.62)),side=ball.x>0?-1:1,wide=W>H;S.state='replay';setTimeout(()=>{if(S.state==='replay')Booth.say('replay',2)},1000);$('msg').className='';$('replay').className='show';for(const p of wall)p.pose=null;keeper.pose=null;trail=[];
+  const goal=rec.findIndex(f=>f.out),from=max(0,goal-Math.round(goal*.62)),side=ball.x>0?-1:1,wide=W>H;S.state='replay';setTimeout(()=>{if(S.state==='replay')Booth.say('replay',2)},1500);$('msg').className='';$('replay').className='show';for(const p of wall)p.pose=null;keeper.pose=null;trail=[];
   Stage.plant(spot,{x:side*6.8,z:-9.6},Math.atan2(-side*.62,.78),.62);const p={x:rec[from].b[0],y:rec[from].b[1],z:rec[from].b[2]};
   replay={i:from,t:0,T:rec[from].T,cam(){const k=1-exp(-tickDt*7);p.x+=(ball.x-p.x)*k;p.y+=(ball.y-p.y)*k;p.z+=(ball.z-p.z)*k;const u=min(1,replay.t/2.6);
     return Stage.look([side*lerp(6.8,5.6,u),lerp(2.3,1.7,u),lerp(-9.6,-7.4,u)],[p.x*.55,.75+p.y*.2,max(p.z*.35,-2.6)],wide?.66:1.0,wide?.5:.44)}};
