@@ -17,7 +17,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: for i in $(seq 60); do curl -sf localhost:50021/version && break; sleep 3; done
-      - run: python3 voice/record.py
+      - run: rm -f voice/takes/*.flac && python3 voice/record.py
+      - run: pip install -q faster-whisper && python3 voice/check.py
       - run: |
           sudo apt-get install -y -q flac >/dev/null
           cd voice/takes && flac --best --silent --delete-input-file -f *.wav

@@ -47,8 +47,11 @@ LINES = {
  'best-0': (3, [('試合終了', {-1: .50}), ('新記録だ', {-1: 1.0})]),
 }
 HEAT = [dict(speed=1.12, pitch=.02, tone=1.35, lift=.04), dict(speed=1.18, pitch=.04, tone=1.45, lift=.08), dict(speed=1.22, pitch=.06, tone=1.55, lift=.12), dict(speed=1.20, pitch=.08, tone=1.65, lift=.17)]
+LOWER = {MEN['takehiro'][0]: .30}          # his excited style sits too high for a commentator
 def perform(phrase, hold, heat, sid, k):
     h = HEAT[heat]; q = json.loads(post('/audio_query', text=phrase + '！', speaker=sid)); flat = [m for p in q['accent_phrases'] for m in p['moras']]
+    for m in flat:
+        if m['pitch'] > 0: m['pitch'] -= LOWER.get(sid, 0)
     top = max(m['pitch'] for m in flat) or 5
     hold = {(i % len(flat)): s for i, s in hold.items()}
     for p in q['accent_phrases']:
