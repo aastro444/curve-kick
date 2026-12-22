@@ -1,5 +1,5 @@
 /* Curve kick offline support. Change VERSION whenever a file changes, so phones fetch the new one. */
-const VERSION='curve-kick-50b29dfb',FILES=['./','players.js','players3d.js','stage.js','sound.js','faces.js','theme.mp3','crowd.mp3','voice-kenji.mp3','voice-goro.mp3','voice-taiga.mp3','manifest.webmanifest','icon-192.png','icon-180.png'];
+const VERSION='curve-kick-7dd4b139',FILES=['./','players.js','players3d.js','stage.js','sound.js','faces.js','teams.js','theme.mp3','crowd.mp3','voice-kenji.mp3','voice-goro.mp3','voice-taiga.mp3','manifest.webmanifest','icon-192.png','icon-180.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>{const old=k.some(n=>n.startsWith('curve-kick-')&&n!==VERSION&&n!=='curve-kick-fonts');return Promise.all(k.filter(n=>n.startsWith('curve-kick-')&&n!==VERSION&&n!=='curve-kick-fonts').map(n=>caches.delete(n))).then(()=>self.clients.claim()).then(()=>{if(old)tell()})})));
 /* tell open pages there is a new version; one too old to answer is reloaded from here */

@@ -92,7 +92,7 @@ function paint(L){
   g.save();g.beginPath();g.rect(0,0,511,700);g.clip();
   if(L.gk){for(const[y,h,col]of[[1.325,.062,L.trim],[1.268,.020,L.trim]])poly([[-.185,y+.075],[0,y-.03],[.185,y+.075],[.185,y+.075+h],[0,y-.03+h],[-.185,y+.075+h]].map(p=>[bx(p[0]),by(p[1])]),col);
     g.fillStyle=L.trim;for(const s of[-1,1])g.fillRect(bx(s*.52)-9,by(1.6),18,110);g.fillRect(0,by(.90),511,14)}
-  else{g.fillStyle=L.tone;for(let i=-3;i<=3;i++)g.fillRect(bx(i*.072)-6,by(1.62),12,310);
+  else{art(L,g,bx,by);
     g.fillStyle=L.trim;g.fillRect(0,by(1.6),bx(-.383),110);g.fillRect(bx(.383),by(1.6),200,110);g.fillRect(0,by(.892),511,14);
     for(const s of[-1,1])for(const q of[0,.021])poly([[s*.15,1.491-q],[s*.385,1.491-q],[s*.385,1.482-q],[s*.15,1.482-q]].map(p=>[bx(p[0]),by(p[1])]),L.trim)}
   g.fillStyle=L.num;g.font=`700 ${L.gk?70:88}px ${F}`;g.textAlign='center';g.textBaseline='middle';g.fillText(L.no,bx(0),by(L.gk?1.17:1.215));
@@ -100,6 +100,12 @@ function paint(L){
   g.fillStyle=L.trim;g.fillRect(bx(-.105),by(1.392),26,4);g.fillRect(bx(-.105),by(1.377),18,4);
   g.fillStyle=L.band;for(const y of[.437,.408])g.fillRect(0,by(y)-5,511,y>.42?9:5);
   g.restore();
+  /* the back of the shirt, in the free corner under the front: team name and a big number */
+  g.save();g.translate(0,702);g.beginPath();g.rect(0,14,505,308);g.clip();
+  if(!L.gk){art(L,g,bx,by);g.fillStyle=L.trim;g.fillRect(0,by(1.6),bx(-.383),110);g.fillRect(bx(.383),by(1.6),200,110);g.fillRect(0,by(.892),511,14);
+    for(const s of[-1,1])for(const q of[0,.021])poly([[s*.15,1.491-q],[s*.385,1.491-q],[s*.385,1.482-q],[s*.15,1.482-q]].map(p=>[bx(p[0]),by(p[1])]),L.trim)}
+  g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.strokeStyle='#'+L.shirt.slice(1);g.fillStyle=L.num;if(L.team){g.font=`700 30px ${F}`;g.lineWidth=8;g.strokeText(L.team,bx(0),by(1.405));g.fillText(L.team,bx(0),by(1.405))}
+  g.font=`700 104px ${F}`;g.lineWidth=10;g.strokeText(L.no,bx(0),by(1.225));g.fillText(L.no,bx(0),by(1.225));g.restore();g.textAlign='center';g.textBaseline='middle';
   /* shorts */
   g.fillStyle=L.side;for(const s of[-1,1])poly([[s*.128,1.05],[s*.27,1.05],[s*.27,.56],[s*.198,.56]].map(p=>[sx(p[0]),sy(p[1])]),L.side);
   g.fillStyle=L.side;g.font=`700 44px ${F}`;g.fillText(L.no,sx(.115),sy(.70));g.fillStyle='#0003';g.fillRect(sx(0)-2,sy(1.0),4,120);
@@ -115,6 +121,11 @@ function paint(L){
   g.restore();
   return c;
 }
+function art(L,g,bx,by){g.fillStyle=L.tone;
+  if(L.art==='hoop')for(let i=0;i<9;i++){g.beginPath();for(let x=0;x<=511;x+=16){const y=by(1.50-i*.074)+4*Math.sin(x*.05+i*1.7);x?g.lineTo(x,y):g.moveTo(x,y)}for(let x=511;x>=0;x-=16)g.lineTo(x,by(1.50-i*.074)+4*Math.sin(x*.05+i*1.7)+13);g.fill()}
+  else if(L.art==='shard')for(const[x,y,a,b]of[[-.20,1.44,.13,.10],[-.06,1.36,.10,-.12],[.09,1.47,.12,.09],[.20,1.33,-.11,.10],[-.17,1.22,.11,-.11],[.03,1.16,.13,.10],[.18,1.12,-.10,-.09],[-.09,1.03,.12,.09],[.10,1.00,.10,-.08]]){g.beginPath();g.moveTo(bx(x),by(y));g.lineTo(bx(x+a),by(y-.03));g.lineTo(bx(x+a*.35),by(y-abs_(b)-.02));g.fill()}
+  else for(let i=-3;i<=3;i++)g.fillRect(bx(i*.072)-6,by(1.62),12,310)}
+const abs_=Math.abs;
 /* look: colours, number, and the head pieces to draw */
 function look(o){o.col={};for(const k of['skin','shirt','shorts','sock','boot','sole','hair','glove','glove2','trim'])o.col[k]=lin(o[k]||'#ffffff');
   o.list=['jersey','shorts','collar','head',...o.head,'leg','sock','boot',...(o.gk?['sleeve','glove']:['arm','hand'])];looks.push(o);return o}

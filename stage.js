@@ -48,7 +48,7 @@ skin:[SKINV,LIB+`
 in vec3 vW,vN,vR,vP,vNP;in float vA;in vec2 vU;out vec4 o;uniform sampler2D uT;uniform vec3 uC,uC2;uniform int uM;uniform float uDecal,uFlat;uniform vec4 uCA[7];uniform vec4 uCB[7];
 float occ(vec3 p,vec3 n){float s=1.;for(int i=0;i<7;i++){vec3 a=uCA[i].xyz,ab=uCB[i].xyz-a;float r=uCA[i].w;vec3 pa=p-a,q=a+ab*clamp(dot(pa,ab)/dot(ab,ab),0.,1.)-p;float l=length(q),own=smoothstep(r*1.25,r*1.9,l);s*=1.-own*clamp(dot(n,q/l)*.5+.5,0.,1.)*clamp(r*r/(l*l),0.,1.)*.8;}return s;}
 float n3(vec3 p){return vn(p.xy+p.z*.71)+vn(p.zy*1.03-p.x*.63+7.);}
-void main(){vec3 n=normalize(vN),v=normalize(uEye-vW);vec3 c=uC;vec4 t=texture(uT,vU);float fw=length(fwidth(vR));
+void main(){vec3 n=normalize(vN),v=normalize(uEye-vW);vec3 c=uC;vec2 tx=vU,gx=dFdx(vU),gy=dFdy(vU);if(uM==1&&vR.z<-.004){tx=vec2(.49922-vU.x,vU.y+.68555);gx.x=-gx.x;gy.x=-gy.x;}vec4 t=textureGrad(uT,tx,gx,gy);float fw=length(fwidth(vR));
   if(uM==1||uM==2){vec3 q=vR*vec3(34.,13.,34.);float e=.35,a=n3(q),k=0.;n=normalize(n+k*vec3(a-n3(q+vec3(e,0,0)),a-n3(q+vec3(0,e,0)),a-n3(q+vec3(0,0,e)))/e*vec3(1.,.55,1.));}
   if(uM==4){c=mix(uC,uC2,smoothstep(.024,.020,vR.y));float bx=abs(vR.x);if(vR.y>.024){float lace=step(abs(bx-.106),.017)*step(.004,vR.z)*step(vR.z,.082)*step(.5,fract(vR.z*62.)),st=step(.055,abs(bx-.106)+vR.y*.35)*step(-.02,vR.z)*step(vR.z,.07)*step(.55,fract((vR.z+vR.y*.6)*34.));c=mix(c,uC2,max(lace,st*.85));}}
   if(uM==7)c=mix(uC,uC2,max(step(abs(abs(vR.x)-.728),.0125),step(abs(vR.z),.022)*step(abs(abs(vR.x)-.785),.028)));
