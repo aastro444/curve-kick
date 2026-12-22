@@ -118,7 +118,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 .sheet{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:10px;padding:24px 20px max(28px,6vh);text-align:center;background:linear-gradient(#0b151200 35%,#0b1512e6)}
 .sheet[hidden]{display:none}
 .sheet h1{margin:0;font:italic 800 clamp(72px,21vw,140px)/.8 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:-.015em;text-shadow:0 12px 40px #0009}
-.sheet h1 b{display:block;margin-bottom:.35em;font:400 .30em/1 "Dela Gothic One","Hiragino Sans","Noto Sans JP",sans-serif;letter-spacing:.06em;color:var(--sun);-webkit-text-stroke:.16em #14101f;paint-order:stroke fill;transform:rotate(-3deg)}
+.sheet h1 b{display:block;margin-bottom:.35em;font:400 .30em/1 "Dela Gothic One","Hiragino Sans","Noto Sans JP",sans-serif;letter-spacing:.06em;color:var(--sun);-webkit-text-stroke:.16em #14101f;paint-order:stroke fill;transform:rotate(-3deg);text-shadow:none}
 #intro h1{-webkit-text-stroke:.09em #14101f;paint-order:stroke fill}
 .sheet p{margin:0;font-size:20px;max-width:34ch}
 .sheet button{width:min(320px,100%);height:62px;margin-top:12px;border-radius:8px;background:var(--sun);color:var(--ink);font-size:28px;font-weight:700;box-shadow:0 10px 30px #0006;transition:transform .12s}
@@ -130,7 +130,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 body.title #hud{opacity:0;transform:translateY(-16px)}body.title #turn{opacity:0}
 [hidden]{display:none!important}
 body.pens .free{display:none}body:not(.pens) #pk,body:not(.pens) #turn,body.title #quit{display:none}
-body.pens .right{margin-left:auto}body.pens #msg{top:108px}
+body.pens .right{margin-left:auto}body.pens #msg{top:calc(108px + env(safe-area-inset-top,0px))}
 .sheet button.alt{margin-top:0;background:#fff}.sheet button.txt{margin:0;height:46px;background:none;box-shadow:none;color:#fff;font-size:20px}
 .flag{display:block;flex:none;border-radius:2px;overflow:hidden;box-shadow:0 0 0 1px #0005}
 /* shootout scoreboard: one row a team */
@@ -147,7 +147,7 @@ body.pens .right{margin-left:auto}body.pens #msg{top:108px}
 #pk .row i.new{animation:hit .45s cubic-bezier(.2,1.7,.4,1)}
 #pk .row b{align-self:stretch;width:34px;display:grid;place-items:center;font-size:24px;background:#ffffff1c}
 #pk .row.on{background:#ffffff14}#pk .row.on::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--sun)}
-#turn{position:absolute;left:12px;top:88px;padding:5px 12px 6px;border-radius:6px;background:var(--sun);color:var(--ink);font-size:19px;font-weight:700;line-height:1.1;opacity:0;pointer-events:none;transition:opacity .2s}
+#turn{position:absolute;left:calc(12px + env(safe-area-inset-left,0px));top:calc(88px + env(safe-area-inset-top,0px));padding:5px 12px 6px;border-radius:6px;background:var(--sun);color:var(--ink);font-size:19px;font-weight:700;line-height:1.1;opacity:0;pointer-events:none;transition:opacity .2s}
 #turn.show{opacity:1}#turn.def{background:#fff}
 /* team cards */
 #pick{background:linear-gradient(#0b151299,#0b1512f0 60%)}
@@ -161,7 +161,7 @@ body.pens .right{margin-left:auto}body.pens #msg{top:108px}
 #pover{background:linear-gradient(#0b151200 34%,#0b1512f0 76%)}
 #pover h1{font-size:clamp(60px,17vw,110px);line-height:.85;-webkit-text-stroke:.09em #14101f;paint-order:stroke fill}#pover h1 b{font-size:.40em;margin-bottom:.25em}
 #pres{display:flex;align-items:center;gap:14px;font-size:64px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}#pres .flag{width:66px;height:44px}
-#game:has(#pover:not([hidden])) #cap{bottom:auto;top:26px}#game:has(#pover:not([hidden])) #hud{opacity:0}
+#game:has(#pover:not([hidden])) #cap{bottom:auto;top:calc(54px + env(safe-area-inset-top,0px))}#game:has(#pover:not([hidden])) #hud{visibility:hidden}
 </style>
 <div id="snd" hidden><button role="switch" id="sw-m" aria-checked="true">Music<i></i></button><button role="switch" id="sw-v" aria-checked="true">Commentator<i></i></button><button id="voice">Voice<b id="vname"></b></button><button role="switch" id="sw-s" aria-checked="true">Sound effects<i></i></button><button id="quit">Main menu</button><small id="credit"></small></div>
 <div id="msg" role="status" aria-live="polite"><b lang="ja"></b><strong></strong><span></span></div>
@@ -495,7 +495,7 @@ $('pens').onclick=()=>{sfx.boot();$('intro').hidden=true;$('pick').hidden=false}
 TEAMS.forEach((T,i)=>{const e=document.createElement('button');e.innerHTML=flag(T)+T.name+`<small lang="ja">${T.ja}</small>`;e.onclick=()=>{let o=floor(random()*(TEAMS.length-1));if(o>=i)o++;startPens(i,o)};$('teams').append(e)});
 $('again').onclick=()=>{Object.assign(S,{score:0,kick:1,lives:LIVES,streak:0,goals:0,fast:0});$('over').hidden=true;newKick();sfx.whistle(1);Booth.say('start',5)};
 const CONF=[[.9,.03,.05],[1.2,.75,.05],[.95,.95,.95],[.1,.35,.8]];
-function confetti(near){for(let i=0;i<(near?90:240);i++)bits.push({x:rnd(-8,8)*(near?.6:1),y:rnd(5,11)*(near?.6:1),z:near?rnd(-18,-12):rnd(-6,5),vx:rnd(-.6,.6),vy:rnd(-2.4,-1.1),vz:rnd(-.5,.5),r:rnd(0,6),vr:rnd(-6,6),w:rnd(.045,.085),c:CONF[i%4],life:7,air:1})}
+function confetti(near){for(let i=0;i<(near?90:240);i++)bits.push({x:rnd(-8,8)*(near?.6:1),y:rnd(5,11)*(near?.6:1),z:near?rnd(-16.5,-12):rnd(-6,5),vx:rnd(-.6,.6),vy:rnd(-2.4,-1.1),vz:rnd(-.5,.5),r:rnd(0,6),vr:rnd(-6,6),w:rnd(.045,.085),c:CONF[i%4],life:7,air:1})}
 function divots(v){for(let i=0;i<34;i++){const a=rnd(-1,1),k=rnd(.2,1);bits.push({x:ball.x+rnd(-.1,.1),y:.03,z:ball.z+rnd(-.08,.08),vx:a*1.7+(ball.vx/v)*2*k,vy:rnd(.8,3.4)*k,vz:rnd(-.6,2.4),r:rnd(0,6),vr:rnd(-9,9),w:rnd(.006,.022),c:i%4?[.09,.20,.03]:[.13,.085,.04],life:1.3})}}
 
 /* ---------- sound ---------- */
@@ -675,7 +675,7 @@ function sprites(){
 function camera(){
   if(S.state==='title'){const t=clock*.10,L=hypot(spot.x,spot.z),fx=-spot.x/L,fz=-spot.z/L,o=W>H?-.68:0,s=sin(t)*.35+o,e=[spot.x-fx*2.7+fz*s,.56+.08*sin(t*1.3),spot.z-fz*2.7-fx*s];return Stage.look(e,[spot.x+fx*8+fz*o,.95,spot.z+fz*8-fx*o],W>H?.72:.82,W>H?.34:.29)}
   if(S.state==='replay')return replay.cam();
-  if(PK.on&&PK.over){const t=sin(clock*.35)*.5;return Stage.look([t,1.25,W>H?-20.4:-21.2],[0,W>H?1.0:.55,-14.6],W>H?.62:.86,W>H?.42:.36)}
+  if(PK.on&&PK.over){const t=sin(clock*.35)*.5;return Stage.look([t,1.25,W>H?-20.4:-21.2],[0,W>H?1.0:.55,-14.6],W>H?.62:.86,W>H?.42:.42)}
   const s=sin(cam.yaw),c=cos(cam.yaw),j=shake>.2?shake*.004:0;return{e:[cam.x+rnd(-j,j),cam.y+rnd(-j,j),cam.z],r:[c,0,-s],u:[0,1,0],w:[s,0,c],f:cam.f,hy:cam.hy};
 }
 /* ---------- slow-motion replay of the good ones ---------- */
