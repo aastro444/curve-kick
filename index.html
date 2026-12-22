@@ -365,14 +365,15 @@ function divots(v){for(let i=0;i<34;i++){const a=rnd(-1,1),k=rnd(.2,1);bits.push
 
 /* ---------- sound ---------- */
 const sfx=(()=>{
-  let a,out,noise,mus,song,track;const on={m:true,v:true,s:true};
+  let a,master,out,noise,mus,song,track;const on={m:true,v:true,s:true};
   const boot=()=>{if(a){if(a.state==='suspended')a.resume().catch(()=>{});return}
     try{a=new (self.AudioContext||self.webkitAudioContext)()}catch{return}
-    out=a.createGain();out.gain.value=on.s?.8:0;out.connect(a.destination);mus=a.createGain();mus.gain.value=0;mus.connect(a.destination);if(song)begin();
+    master=a.createDynamicsCompressor();master.threshold.value=-7;master.knee.value=5;master.ratio.value=10;master.attack.value=.003;master.release.value=.16;master.connect(a.destination);   // nothing can overload, however much happens at once
+    out=a.createGain();out.gain.value=on.s?.62:0;out.connect(master);mus=a.createGain();mus.gain.value=0;mus.connect(master);if(song)begin();
     noise=a.createBuffer(1,a.sampleRate*3,a.sampleRate);const d=noise.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=l*.6+(random()*2-1)*.4;d[i]=l*(.8+.2*sin(i/a.sampleRate*PI*2))}
     hiss(420,.6,.045,0,0,true)};
   const LOUD=.34;let low=0;
-  const level=(t=.12)=>{if(mus)mus.gain.setTargetAtTime(on.m?LOUD*(low?.26:1):0,a.currentTime,t)};
+  const level=(t=.12)=>{if(mus)mus.gain.setTargetAtTime(on.m?LOUD*(low?.34:1):0,a.currentTime,t)};
   /* theme.mp3 is one pass of the tune with half a second of its own end and start on either side, so looping inside it has no gap whatever padding the decoder adds */
   const PASS=92.30769;
   const begin=async()=>{
@@ -394,10 +395,10 @@ const sfx=(()=>{
     post:()=>{tone(930,900,.35,.6);tone(1490,1470,.18,.45)},net:()=>hiss(3200,.7,.22,.02,.28),
     cheer:()=>{hiss(900,.5,.6,.18,2.6);hiss(1700,.8,.25,.3,1.8)},groan:()=>{hiss(330,1.2,.5,.12,1.1)},
     whistle:n=>{for(let i=0;i<n;i++){const d=i===n-1?.5:.18;tone(2350,2300,.09,d,'square',i*.26);tone(2480,2420,.07,d,'square',i*.26)}},
-    win:()=>beeps([523,659,784,1047,1319,1568],.065,.055),lose:()=>beeps([392,370,349,262],.11,.05),blip:n=>tone(n%3?430:510,n%3?410:490,.05,.05,'square'),
+    win:()=>beeps([523,659,784,1047,1319,1568],.065,.026),lose:()=>beeps([392,370,349,262],.11,.026),blip:n=>tone(n%3?430:510,n%3?410:490,.05,.05,'square'),
     /* one line out of a commentator's recording */
-    tape:async(rec,at,len)=>{if(!a)return null;if(!rec.buf)rec.buf=a.decodeAudioData(rec.raw.slice(0));const s=a.createBufferSource(),e=a.createGain();s.buffer=await rec.buf;e.gain.value=1.05;s.connect(e).connect(a.destination);s.start(0,at,len);return s},
-    duck:v=>{low=v;level(.08)},set:(k,v)=>{on[k]=v;if(k==='s'&&out)out.gain.value=v?.8:0;if(k==='m')level()},sleep:h=>{if(a)h?a.suspend():a.resume().catch(()=>{})}};
+    tape:async(rec,at,len)=>{if(!a)return null;if(!rec.buf)rec.buf=a.decodeAudioData(rec.raw.slice(0));const s=a.createBufferSource(),e=a.createGain();s.buffer=await rec.buf;e.gain.value=1.25;s.connect(e).connect(master);s.start(0,at,len);return s},
+    duck:v=>{low=v;level(.08)},set:(k,v)=>{on[k]=v;if(k==='s'&&out)out.gain.value=v?.62:0;if(k==='m')level()},sleep:h=>{if(a)h?a.suspend():a.resume().catch(()=>{})}};
 })();
 Booth.init({box:$('cap'),ja:$('capja'),en:$('capen'),face:$('capface'),blip:sfx.blip,duck:sfx.duck,play:sfx.tape});
 const snd={m:true,v:true,s:true};try{Object.assign(snd,JSON.parse(localStorage.getItem('curvekick.sound')||'{}'))}catch{}
