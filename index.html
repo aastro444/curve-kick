@@ -460,11 +460,12 @@ function result(kind){
   hud();save();
 }
 function pkResult(kind){
-  const t=PK.turn,T=PK.team[t],goal=kind==='Goal',good=goal===(t===0);PK.k[t].push(goal?1:0);big=false;
+  const t=PK.turn,T=PK.team[t],goal=kind==='Goal',good=goal===(t===0),lost=ifKick(t,t?1:0)===1;PK.k[t].push(goal?1:0);big=false;
   const win=decided(PK.k),el=$('msg');el.children[0].textContent=SFX[kind];el.children[1].textContent=kind;
   el.children[2].textContent=win>=0?PK.team[win].name+(win?' wins it':' wins it!'):goal?T.name+' scores':t?(kind==='Saved'?'What a save!':T.name+' misses'):{Saved:'Keeper got there',Post:'So close',Over:'Aim a touch lower',Wide:'Aim a touch closer','Too soft':'Swipe faster'}[kind]||'';
   el.className='';void el.offsetWidth;el.className=good?'show goal':'show';
-  if(good&&!calm){const T0=PK.team[0];cutIn(t?T0.gk:T0.looks[(PK.k[0].length-1)%T0.looks.length],T0.color)}
+  if(good&&!calm&&(win===0||lost||PK.k[t].length>5)){const T0=PK.team[0];      // only when it matters: the winner, a kick that would have lost it, sudden death
+    cutIn(t?T0.gk:T0.looks[(PK.k[0].length-1)%T0.looks.length],T0.color)}
   if(good){cheer=1;sfx.cheer();sfx.win();if(!calm)confetti()}else{sfx.groan();sfx.lose()}
   Booth.say(goal?Booth.has('g-'+T.id)&&random()<.6?'g-'+T.id:shot.post?'inoff':abs(shot.bend)>1.1?'bend':'goal':kind,3);pkHud();
 }
