@@ -98,6 +98,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 #snd{position:absolute;z-index:3;right:12px;top:74px;width:218px;padding:6px;border-radius:8px;background:#0b1512ee;box-shadow:inset 0 0 0 1px #ffffff1f,0 10px 30px #0007}
 #snd[hidden]{display:none}
 #snd button{display:flex;width:100%;height:46px;align-items:center;justify-content:space-between;padding:0 10px;background:none;color:#fff;font-size:18px;border-radius:5px}
+#snd small{display:block;padding:7px 10px 6px;font-size:13px;line-height:1.3;color:#a9bab1;box-shadow:inset 0 1px #ffffff1a}
 #snd b{font-weight:600;font-size:16px;color:var(--sun);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #snd i{width:44px;height:26px;border-radius:13px;background:#ffffff38;position:relative;transition:background .15s}
 #snd i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
@@ -118,7 +119,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 #intro.busy button{background:#ffffff2e;color:#fff}
 body.title #hud{opacity:0;transform:translateY(-16px)}
 </style>
-<div id="snd" hidden><button role="switch" id="sw-m" aria-checked="true">Music<i></i></button><button role="switch" id="sw-v" aria-checked="true">Commentator<i></i></button><button id="voice">Voice<b id="vname"></b></button><button role="switch" id="sw-s" aria-checked="true">Sound effects<i></i></button></div>
+<div id="snd" hidden><button role="switch" id="sw-m" aria-checked="true">Music<i></i></button><button role="switch" id="sw-v" aria-checked="true">Commentator<i></i></button><button id="voice">Voice<b id="vname"></b></button><button role="switch" id="sw-s" aria-checked="true">Sound effects<i></i></button><small id="credit"></small></div>
 <div id="msg" role="status" aria-live="polite"><strong></strong><span></span></div>
 <div id="replay">Replay</div>
 <div id="speed"><small id="kmh">Ball speed</small><p><b id="mph">0</b>mph</p><i></i></div>
@@ -394,13 +395,15 @@ const sfx=(()=>{
     cheer:()=>{hiss(900,.5,.6,.18,2.6);hiss(1700,.8,.25,.3,1.8)},groan:()=>{hiss(330,1.2,.5,.12,1.1)},
     whistle:n=>{for(let i=0;i<n;i++){const d=i===n-1?.5:.18;tone(2350,2300,.09,d,'square',i*.26);tone(2480,2420,.07,d,'square',i*.26)}},
     win:()=>beeps([523,659,784,1047,1319,1568],.065,.055),lose:()=>beeps([392,370,349,262],.11,.05),blip:n=>tone(n%3?430:510,n%3?410:490,.05,.05,'square'),
+    /* one line out of a commentator's recording */
+    tape:async(rec,at,len)=>{if(!a)return null;if(!rec.buf)rec.buf=a.decodeAudioData(rec.raw.slice(0));const s=a.createBufferSource(),e=a.createGain();s.buffer=await rec.buf;e.gain.value=1.05;s.connect(e).connect(a.destination);s.start(0,at,len);return s},
     duck:v=>{low=v;level(.08)},set:(k,v)=>{on[k]=v;if(k==='s'&&out)out.gain.value=v?.8:0;if(k==='m')level()},sleep:h=>{if(a)h?a.suspend():a.resume().catch(()=>{})}};
 })();
-Booth.init({box:$('cap'),ja:$('capja'),en:$('capen'),face:$('capface'),blip:sfx.blip,duck:sfx.duck});
+Booth.init({box:$('cap'),ja:$('capja'),en:$('capen'),face:$('capface'),blip:sfx.blip,duck:sfx.duck,play:sfx.tape});
 const snd={m:true,v:true,s:true};try{Object.assign(snd,JSON.parse(localStorage.getItem('curvekick.sound')||'{}'))}catch{}
 const setSnd=(k,v)=>{snd[k]=v;$('sw-'+k).setAttribute('aria-checked',v);if(k==='v')Booth.on=v;else sfx.set(k,v);$('mute').setAttribute('aria-pressed',!snd.m&&!snd.v&&!snd.s);try{localStorage.setItem('curvekick.sound',JSON.stringify(snd))}catch{}};
 for(const k of['m','v','s']){setSnd(k,!!snd[k]);$('sw-'+k).onclick=()=>{sfx.boot();setSnd(k,!snd[k])}}
-const showVoice=()=>$('vname').textContent=Booth.label();Booth.want=snd.voice;$('voice').onclick=()=>{sfx.boot();if(!snd.v)setSnd('v',true);const n=Booth.nextVoice();if(n){snd.voice=n;setSnd('v',true)}showVoice()};
+const showVoice=()=>$('vname').textContent=Booth.label();Booth.want=snd.voice;$('credit').textContent='Voices: '+Booth.credit;$('voice').onclick=()=>{sfx.boot();if(!snd.v)setSnd('v',true);const n=Booth.nextVoice();if(n){snd.voice=n;setSnd('v',true)}showVoice()};
 const panel=v=>{if(v)showVoice();$('snd').hidden=!v;$('mute').setAttribute('aria-expanded',v)};$('mute').onclick=()=>panel($('snd').hidden);
 document.addEventListener('visibilitychange',()=>{sfx.sleep(document.hidden);if(document.hidden)Booth.quiet()});
 

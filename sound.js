@@ -48,58 +48,51 @@ return{compose,ready};
 
 /* The commentator. Speaks with the device's own Japanese voice where there is one; otherwise he chirps like an old text box. The caption shows either way. */
 self.Booth=(()=>{
-/* caption, English, and how he shouts it: one phrase at a time, ~ marks a long roar */
+/* caption and English, in the same order as the recorded takes (goal-0, goal-1 ...) */
 const LINES={
- start:[['さあ行くぞ！キックオフ！','Here we go! Kickoff!',['さあ、行くぞ！','キックオフだああ！']],['熱い戦いの始まりだ！','The battle begins!',['熱い戦いの！','始まりだああ！']]],
- pen:[['来たー！ペナルティだ！','Here it is! A penalty!',['来たああ！','ペナルティキックだ！']],['キーパーと一騎打ち！','One on one with the keeper!',['キーパーと！','一騎打ちだあ！']]],
- last:[['もう後がないぞー！','No more chances!',['もう！','後がないぞおお！']],['ここで決めろー！','Score it now!',['ここだ！','ここで決めろおお！']]],
- wait:[['さあ、どこを狙う！？','So, where will he aim?',['さあ！','どこを狙うんだ！']],['会場が息をのむ！','The whole stadium holds its breath!',['会場が！','息をのむ！']]],
- shot:[['打ったー！','He shoots!',['打ったああ！']],['行けー！','Go on!',['行けええ！']],['シュートー！','Shot!',['シュートオオ！']]],
- curl:[['曲げてきたー！','He bends it!',['曲げてきたああ！']],['曲がれー！','Bend, bend!',['曲がれええ！']]],
- hard:[['強烈ー！','What power!',['強烈うう！']],['速いぞー！','That is fast!',['速いぞおお！']]],
- goal:[['ゴーーール！決まったー！','GOOOAL! It is in!',['~ゴオオオオオオル！','決まったああああ！']],['入ったー！ゴールゴール！','It is in! Goal! Goal!',['入ったああああ！','ゴール！ゴール！','~ゴオオオオル！']],['うおおお！決めたー！','Whoa! He scores!',['うおおおおお！','決めたああああ！','すごいぞおお！']]],
- bend:[['曲がって、入ったー！','It curls, and it is in!',['曲がって！曲がって！','~入ったああああ！']],['なんだこのカーブは！','What a curve!',['なんだああ！このカーブは！','~ゴオオオオル！']]],
- bull:[['ど真ん中！完璧だー！','Bullseye! Perfect!',['ど真ん中ああ！','完璧だああああ！']],['狙い通り！天才だー！','Right on target! Genius!',['狙い通りいい！','天才だああああ！']]],
- under:[['壁の下！抜けたー！','Under the wall! It is through!',['壁の下！','~抜けたああああ！']]],
- inoff:[['ポスト！からの、ゴール！','Off the post, and in!',['ポスト！','からの！','~ゴオオオオル！']]],
- three:[['三連続！止まらなーい！','Three in a row! Unstoppable!',['三連続ううう！','~止まらなああああい！']]],
- six:[['六連続！信じられない！','Six straight! Unbelievable!',['六連続ううう！','信じられない！','~ゴオオオオル！']]],
- Saved:[['止めたー！すごいぞー！','Saved! Amazing!',['止めたああああ！','すごいぞおお！']],['うわー！スーパーセーブ！','Wow! Super save!',['うわああああ！','スーパーセーブだあ！']],['弾いたー！なんて反応だ！','He tips it away! What a reaction!',['弾いたああ！','なんて反応だああ！']]],
- Blocked:[['ああー！壁だー！','Aah! The wall!',['ああああ！','壁だああ！']],['壁が止めたー！','The wall stops it!',['壁が！','止めたああ！']]],
- Post:[['ポストー！おしいー！','The post! So close!',['ポストオオオ！','おしいいいい！']]],
- Over:[['ああー！バーの上！','Aah! Over the bar!',['ああああ！','バーの上だああ！']],['高すぎたー！','Too high!',['ああっ！','高すぎたああ！']]],
- Wide:[['外れたー！おしいー！','Wide! So close!',['外れたああ！','おしいいい！']],['ああー！わずかに外！','Aah! Just wide!',['ああああ！','わずかに外だああ！']]],
- 'Too soft':[['弱いー！もっと強く！','Too soft! Hit it harder!',['弱いいい！','もっと強くうう！']]],
- replay:[['もう一度見てくれー！','Watch that again!',['これを！','もう一度見てくれええ！']],['スローで見よう！','Here it is in slow motion!',['スローで見よう！','すごいぞおお！']]],
- full:[['試合終了ー！熱かった！','Full time! What a match!',['試合、終了うう！','熱い戦いだったああ！']]],
- best:[['試合終了！新記録だー！','Full time! A new record!',['試合終了うう！','~新記録だああああ！']]]};
-const last={},syn=self.speechSynthesis;let voice=null,on=true,box,ja,en,face,timer=0,blip=()=>{},duck=()=>{},busy=0,typing=0,keep=[],want='',man=false;
-/* the men each system ships: natural voices first, then the ones every recent iPhone and Mac has built in */
-const MEN=[/otoya/i,/hattori/i,/keita/i,/ichiro/i,/daichi|naoki/i,/\bmale|男性/i,/reed/i,/eddy/i,/rocko/i,/grandpa/i];
-const isMan=v=>!!v&&!/female/i.test(v.name)&&MEN.some(r=>r.test(v.name));
-const voices=()=>{let v=[];try{v=(syn?.getVoices?.()||[]).filter(v=>/^ja/i.test(v.lang))}catch{}const seen={},rank=x=>{const i=MEN.findIndex(r=>r.test(x.name));return(isMan(x)?i:50)-(/enhanced|premium|natural|neural|拡張|プレミアム/i.test(x.name+x.voiceURI)?.5:0)};return v.sort((a,b)=>rank(a)-rank(b)).filter(x=>!seen[x.name]&&(seen[x.name]=1))};
-const pick=()=>{if(typeof document==='undefined')return;const v=voices();voice=v.find(x=>x.name===want)||v[0]||null;man=isMan(voice)};
-pick();try{syn?.addEventListener?.('voiceschanged',pick)}catch{}
-/* phrase by phrase, each one higher and faster than the last. A woman's voice is dropped low so he still sounds like a man */
-function shout(parts,heat){
-  let first=true;keep=[];const go=()=>parts.forEach((p,i)=>{const roar=p[0]==='~',u=new SpeechSynthesisUtterance(roar?p.slice(1):p);u.lang='ja-JP';u.voice=voice;u.volume=1;
-    const up=i*.07+heat*.09+(roar?.10:0);u.pitch=man?Math.min(1.6,.98+up):Math.min(.85,.48+up*.6);u.rate=roar?.98:Math.min(1.5,1.14+heat*.08+i*.04);keep.push(u);if(i===parts.length-1)u.onend=()=>{if(keep.includes(u))duck(0)};syn.speak(u)});
-  try{if(syn.speaking||syn.pending){syn.cancel();setTimeout(go,45)}else go()}catch{}
-}
+ start:[['さあ行くぞ！キックオフだ！','Here we go! Kickoff!'],['熱い戦いの始まりだー！','The battle begins!']],
+ pen:[['来たー！ペナルティだ！','Here it is! A penalty!']],
+ last:[['もう後がない！決めろー！','No more chances! Score it!']],
+ wait:[['さあ、どこを狙うんだ！','So, where will he aim?']],
+ shot:[['打ったー！','He shoots!'],['行けー！','Go on!']],
+ curl:[['曲げてきたー！','He bends it!']],
+ hard:[['強烈だー！','What power!']],
+ goal:[['ゴーーール！決まったー！','GOOOAL! It is in!'],['入ったー！ゴールゴール！','It is in! Goal! Goal!'],['うおー！決めたー！','Whoa! He scores! Amazing!']],
+ bend:[['曲がって！入ったー！','It bends, it bends, it is in!'],['なんだこのカーブは！','What a curve! Goal!']],
+ bull:[['ど真ん中！完璧だー！','Bullseye! Perfect!']],
+ under:[['壁の下！抜けたー！','Under the wall! It is through!']],
+ inoff:[['ポストからのゴーール！','Off the post, and in!']],
+ three:[['三連続！止まらなーい！','Three in a row! Unstoppable!']],
+ six:[['六連続！信じられない！','Six straight! Unbelievable!']],
+ Saved:[['止めたー！すごいぞー！','Saved! Amazing!'],['うわー！スーパーセーブ！','Wow! Super save!']],
+ Blocked:[['ああー！壁だー！','Aah! The wall!'],['壁が止めたー！','The wall stops it!']],
+ Post:[['ポスト！惜しいー！','The post! So close!']],
+ Over:[['ああー！バーの上だー！','Aah! Over the bar!']],
+ Wide:[['外れたー！惜しいー！','Wide! So close!']],
+ 'Too soft':[['弱い！もっと強くー！','Too soft! Hit it harder!']],
+ replay:[['もう一度見てくれー！','Watch that again!']],
+ full:[['試合終了！熱かったー！','Full time! What a match!']],
+ best:[['試合終了！新記録だー！','Full time! A new record!']]};
+/* The announcers, recorded with VOICEVOX. takes: line -> [start, length with echo, length of the speech], in seconds */
+const MEN=[['ryusei','Ryusei','VOICEVOX:青山龍星'],['takehiro','Takehiro','VOICEVOX:玄野武宏']],TAKES={"ryusei":{"Blocked-0":[0.0,2.824,2.074],"Blocked-1":[3.124,2.494,1.744],"Over-0":[5.918,3.111,2.361],"Post-0":[9.329,2.969,2.219],"Saved-0":[12.598,3.459,2.709],"Saved-1":[16.358,3.559,2.809],"Too soft-0":[20.216,3.103,2.353],"Wide-0":[23.62,3.23,2.48],"bend-0":[27.15,4.001,3.251],"bend-1":[31.451,4.878,4.128],"best-0":[36.629,4.109,3.359],"bull-0":[41.038,3.6,2.85],"curl-0":[44.938,1.908,1.158],"full-0":[47.146,4.232,3.482],"goal-0":[51.678,4.54,3.79],"goal-1":[56.517,6.484,5.734],"goal-2":[63.301,4.747,3.997],"hard-0":[68.348,1.917,1.167],"inoff-0":[70.564,4.353,3.603],"last-0":[75.217,3.618,2.868],"pen-0":[79.136,3.371,2.621],"replay-0":[82.807,2.693,1.943],"shot-0":[85.8,2.006,1.256],"shot-1":[88.106,1.878,1.128],"six-0":[90.284,5.314,4.564],"start-0":[95.898,3.987,3.237],"start-1":[100.185,3.301,2.551],"three-0":[103.785,3.617,2.867],"under-0":[107.703,2.998,2.248],"wait-0":[111.001,3.124,2.374]},"takehiro":{"Blocked-0":[0.0,2.601,1.851],"Blocked-1":[2.901,2.323,1.573],"Over-0":[5.524,2.823,2.073],"Post-0":[8.648,2.618,1.868],"Saved-0":[11.566,3.229,2.479],"Saved-1":[15.096,3.353,2.603],"Too soft-0":[18.748,2.836,2.086],"Wide-0":[21.885,2.892,2.142],"bend-0":[25.077,3.436,2.686],"bend-1":[28.813,4.605,3.855],"best-0":[33.718,3.711,2.961],"bull-0":[37.728,3.494,2.744],"curl-0":[41.523,1.967,1.217],"full-0":[43.789,3.747,2.997],"goal-0":[47.836,4.375,3.625],"goal-1":[52.511,5.95,5.2],"goal-2":[58.761,4.587,3.837],"hard-0":[63.649,1.831,1.081],"inoff-0":[65.78,4.08,3.33],"last-0":[70.16,3.434,2.684],"pen-0":[73.894,3.141,2.391],"replay-0":[77.335,2.495,1.745],"shot-0":[80.13,1.709,0.959],"shot-1":[82.138,1.747,0.997],"six-0":[84.185,4.806,4.056],"start-0":[89.291,3.711,2.961],"start-1":[93.302,3.118,2.368],"three-0":[96.72,3.317,2.567],"under-0":[100.336,2.872,2.122],"wait-0":[103.508,2.759,2.009]}};
+const last={},tape={};let who='ryusei',on=true,box,ja,en,face,timer=0,blip=()=>{},duck=()=>{},play=()=>null,busy=0,typing=0,now_=null;
+/* fetch a man's recording once; the page hands over how to decode and play it */
+const load=w=>tape[w]||(tape[w]=fetch('voice-'+w+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(d=>({raw:d})).catch(()=>{tape[w]=null;return null}));
+const hush=()=>{try{now_?.stop()}catch{}now_=null};
+async function speak(id){const w=who,t=TAKES[w][id],c=load(w),k=++speak.n;const rec=await c;if(!rec||!t||k!==speak.n)return;hush();now_=await play(rec,t[0],t[1]);if(k!==speak.n)hush()}speak.n=0;
 /* a sixteen by sixteen man with a headset, one character per pixel */
 const ART=`....hhhhhh......|...hhhhhhhh.....|..hhhhhhhhhh....|..khhsssshhk....|.kkhsssssshkk...|.kkssssssssskk..|.kksswkssKwskk..|.kksskkssKkskk..|..kssssssssss...|..ksssssssss....|...kssmmmss.....|...kkssssss.....|.....ssss.......|..rrrrwwrrrr....|.rrrrrwbwrrrrr..|.rrrrrrbrrrrrr..`.split('|'),COL={h:'#2b1a12',s:'#f0bf96',k:'#20242e',K:'#20242e',w:'#ffffff',m:'#9b2f2f',r:'#1f4fa8',b:'#c4162b'};
 function sprite(open){const g=face.getContext('2d');g.fillStyle='#8fd3f0';g.fillRect(0,0,16,16);ART.forEach((r,y)=>[...r].forEach((c,x)=>{if(COL[c]){g.fillStyle=COL[c];g.fillRect(x,y,1,1)}}));if(open){g.fillStyle='#5a1420';g.fillRect(6,10,3,2)}}
-function init(o){box=o.box;ja=o.ja;en=o.en;face=o.face;blip=o.blip;duck=o.duck;sprite(0)}
+function init(o){box=o.box;ja=o.ja;en=o.en;face=o.face;blip=o.blip;duck=o.duck;play=o.play;sprite(0);load(who)}
 function hide(){clearInterval(typing);box.className='';busy=0;duck(0);sprite(0)}
 /* rank: a line only interrupts one of lower rank */
 function say(key,rank=1){
   const L=LINES[key];if(!L||!on||!box)return;const now=Date.now();if(now<busy&&rank<=(say.rank||0))return;let i=Math.floor(Math.random()*L.length);if(L.length>1&&i===last[key])i=(i+1)%L.length;last[key]=i;
-  const[a,b,parts]=L[i],heat=rank>=3?2:1,long=parts.join('').length;if(!voice)pick();say.rank=rank;clearTimeout(timer);clearInterval(typing);busy=now+600+long*105;en.textContent=b;ja.textContent='';box.className='';void box.offsetWidth;box.className=rank===3?'show loud':'show';duck(1);let n=0,talk=!!(voice&&syn);
-  typing=setInterval(()=>{n++;ja.textContent=a.slice(0,n);sprite(n%2);if(!talk&&!/[、。！？ー]/.test(a[n-1]||''))blip(n);if(n>=a.length){clearInterval(typing);let k=0;typing=setInterval(()=>{sprite(++k%2);if(Date.now()>busy-300){clearInterval(typing);sprite(0)}},110)}},talk?42:58);
-  if(talk)shout(parts,heat);
-  timer=setTimeout(hide,Math.max(1700,busy-now+400));
+  const[a,b]=L[i],id=key+'-'+i,secs=TAKES[who][id]?.[2]||2;say.rank=rank;clearTimeout(timer);clearInterval(typing);busy=now+secs*1000+150;en.textContent=b;ja.textContent='';box.className='';void box.offsetWidth;box.className=rank===3?'show loud':'show';duck(1);let n=0;const mute=!tape[who];
+  typing=setInterval(()=>{n++;ja.textContent=a.slice(0,n);sprite(n%2);if(mute&&!/[、。！？ー]/.test(a[n-1]||''))blip(n);if(n>=a.length){clearInterval(typing);let k=0;typing=setInterval(()=>{sprite(++k%2);if(Date.now()>busy-150){clearInterval(typing);sprite(0)}},110)}},42);
+  speak(id);timer=setTimeout(hide,Math.max(1700,busy-now+450));
 }
-/* the voice button in the sound panel: step to the next voice and let him show off */
-function nextVoice(){const v=voices();if(!v.length)return null;const i=v.findIndex(x=>x===voice||x.name===voice?.name);voice=v[(i+1)%v.length];want=voice.name;man=isMan(voice);busy=0;say('goal',3);return want}
-return{init,say,LINES,quiet(){try{syn?.cancel()}catch{}if(box){clearTimeout(timer);hide()}},set on(v){on=v;if(!v)this.quiet()},get on(){return on},get voice(){return voice},nextVoice,voices,set want(n){want=n||'';pick()},label(){pick();return voice?voice.name.replace(/\s*\(.*\)|Microsoft |Google /g,'').trim()+(man?'':' (low)'):'None on this phone'}};
+const man=()=>MEN.find(m=>m[0]===who);
+function nextVoice(){who=MEN[(MEN.indexOf(man())+1)%MEN.length][0];load(who);busy=0;say('goal',3);return who}
+return{init,say,LINES,TAKES,quiet(){speak.n++;hush();if(box){clearTimeout(timer);hide()}},set on(v){on=v;if(!v)this.quiet()},get on(){return on},nextVoice,set want(n){if(MEN.some(m=>m[0]===n)){who=n;load(n)}},label:()=>man()[1],credit:MEN.map(m=>m[2]).join(' / ')};
 })();

@@ -1,5 +1,5 @@
 /* Curve kick offline support. Change VERSION whenever a file changes, so phones fetch the new one. */
-const VERSION='curve-kick-2357dd49',FILES=['./','players.js','players3d.js','stage.js','sound.js','theme.mp3','manifest.webmanifest','icon-192.png','icon-180.png'];
+const VERSION='curve-kick-d9bf7894',FILES=['./','players.js','players3d.js','stage.js','sound.js','theme.mp3','voice-ryusei.mp3','voice-takehiro.mp3','manifest.webmanifest','icon-192.png','icon-180.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('curve-kick-')&&n!==VERSION&&n!=='curve-kick-fonts').map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
