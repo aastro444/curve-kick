@@ -248,22 +248,22 @@ function setPens(){
     keeper.user=true;keeper.guess=null;PK.D=rnd(.95,1.15);PK.hold=n?1:2.3;S.state='wait';
     const m=random(),side=random()<.5?-1:1;PK.aim=m<.11?{x:rnd(-.5,.5),y:rnd(.6,1.7)}:m<.18?(random()<.5?{x:side*rnd(3.85,4.4),y:rnd(.5,1.8)}:{x:side*rnd(.6,2.8),y:rnd(2.75,3.3)}):{x:side*rnd(1.7,3.2),y:rnd(.25,2.0)};
   }else{keeper.V=6.9;keeper.early=true;keeper.guess={right:random()<.33,x:random()<.18?0:(random()<.5?-1:1)*rnd(2,2.8),y:rnd(.5,1.6)}}
-  $('tiptext').textContent=n?'':t?'Swipe the way you want to dive when the ring closes on the ball.':'Swipe up from the ball to shoot.';$('tip').className=n?'off':'';
+  $('tiptext').textContent=n?'':t?'Slide your finger to move his gloves. Get them to the red mark.':'Swipe up from the ball to shoot.';$('tip').className=n?'off':'';
   const u=$('turn');u.textContent=t?'You are in goal':'You shoot';u.className=t?'show def':'show';
 }
-/* their shot. Dive too early and it goes the other way */
-function strike(){
-    const d=keeper.dv,m=PK.aim,e=d?PK.D-d.at:0;let x=m.x;if(d&&abs(d.x)>.8&&abs(x)<3.7&&sign(d.x)===sign(x)&&random()<(e>.5?.75:e>.34?.4:0))x=-x;
-  S.state='aim';shoot(x,m.y,rnd(20,24.5),rnd(-.5,.5));$('turn').className='';
-}
-/* where you send your keeper. A flick gives the direction, a tap gives the spot */
-function dive(x,y){if(!keeper.user||keeper.dv||!(S.state==='run'||S.state==='fly'&&!shot.out))return;keeper.dv={x,y,at:S.state==='run'?S.t:PK.D+S.t};$('tip').className='off'}
-const diveBy=(dx,dy)=>{const L=hypot(dx,dy)||1,u=dx/L,v=-dy/L;abs(u)<.34&&v>0?dive(0,2.2):dive(sign(u||1)*lerp(2.3,2.9,abs(u)),clamp(.75+v*1.5,.25,2.1))};
+/* their shot. It gets a little quicker as the shootout goes on */
+function strike(){const m=PK.aim,n=PK.k[1].length;S.state='aim';shoot(m.x,m.y,rnd(19,21.5)+min(4,n*.6),rnd(-.5,.5))}
+/* Your keeper: his gloves go where your finger sends them, and you can change your mind until the ball arrives.
+   dv is that spot in the goal. He sets off the moment the ball is struck */
+const inGoal=()=>PK.on&&PK.turn&&(S.state==='wait'||S.state==='run'||S.state==='fly'&&!shot.out);
+function dive(x,y){if(!inGoal())return;keeper.dv={x:clamp(x,-3.2,3.2),y:clamp(y,.2,2.25)}}
+const diveBy=(dx,dy)=>{const L=hypot(dx,dy)||1,u=dx/L,v=-dy/L;abs(u)<.34&&v>0?dive(0,2.2):dive(sign(u||1)*lerp(2.3,2.9,abs(u)),.75+v*1.5)};
+/* where and when the ball reaches the keeper's line */
+function arrival(){const b=ball,t=(KZ-b.z)/max(1,b.vz);return{t,x:b.x+b.vx*t+.5*b.ax*t*t,y:max(.15,b.y+b.vy*t-.5*G*t*t)}}
 function diveMove(dt){
-  const k=keeper,b=ball,d=k.dv;if(!d)return;const fly=S.state==='fly';if(!fly&&S.t<PK.D-.24)return;
-  let tx=d.x,ty=d.y;
-  if(fly){const tr=(KZ-b.z)/max(1,b.vz);if(tr>0){const rx=b.x+b.vx*tr+.5*b.ax*tr*tr,ry=max(.15,b.y+b.vy*tr-.5*G*tr*tr);if(abs(tx)<.6?abs(rx)<1:sign(tx)===sign(rx)||abs(rx)<.7){tx=lerp(tx,clamp(rx,-3.6,3.6),.62);ty=lerp(ty,min(ry,2.45),.55)}}}
-  const dx=tx-k.hx,dy=ty-k.hy,L=hypot(dx,dy),m=min(L,5.7*ss(-.05,.12,(fly?PK.D+S.t:S.t)-max(d.at,PK.D-.24))*dt);
+  const k=keeper,d=k.dv;if(!d||S.state!=='fly')return;let tx=d.x,ty=d.y;const a=arrival();
+  if(a.t>0&&abs(a.x)<3.7){const n=1-ss(.5,1.5,hypot(a.x-tx,(a.y-ty)*.7));tx=lerp(tx,clamp(a.x,-3.5,3.5),n*.85);ty=lerp(ty,min(a.y,2.45),n*.85)}      // close is good enough
+  const dx=tx-k.hx,dy=ty-k.hy,L=hypot(dx,dy),m=min(L,6.4*ss(-.04,.10,shot.t)*dt);
   if(L>.01){k.hx+=dx/L*m;k.hy+=dy/L*m;k.mx=lerp(k.mx,dx/L*m/dt,.06);k.vy=lerp(k.vy,dy/L*m/dt,.06)}if(abs(k.hx-k.x0)>.12||abs(ty-1.05)>.6)k.go=true;
 }
 function pkHud(){
@@ -560,20 +560,23 @@ cv.addEventListener('pointerdown',e=>{
   if(!$('snd').hidden){panel(false);return}
   sfx.boot();e.preventDefault();cv.focus({preventScroll:true});
   if(tapOn()){next();return}
-  if(PK.on&&PK.turn){flick={id:e.pointerId,...at(e)};return}
+  if(PK.on&&PK.turn){const p=at(e),q=toGoal(p.x,p.y),on=abs(q.x)<4&&q.y>-.3&&q.y<3;if(!inGoal())return;if(on)dive(q.x,q.y);
+    const d=keeper.dv||{x:0,y:1.1};flick={id:e.pointerId,p,x:d.x,y:d.y,g:on?1:1.9,last:p};try{cv.setPointerCapture(e.pointerId)}catch{}return}
   if(S.state!=='aim'||swipe||intro>.15)return;
   const p=at(e),o=P(ball.x,ball.y,ball.z);key.on=false;
   if(hypot(p.x-o.x,p.y-o.y)>max(80,H*.16)){idle=99;return}
   swipe={id:e.pointerId,p:[p],t0:p.t};try{cv.setPointerCapture(e.pointerId)}catch{}
 });
+/* 1.9: a thumb's width of travel covers half the goal */
+const steer=p=>{const f=flick,m=cam.f/hypot(cam.x,cam.z);if(hypot(p.x-f.p.x,p.y-f.p.y)>3)dive(f.x+(p.x-f.p.x)*f.g/m,f.y-(p.y-f.p.y)*f.g/m)};
 cv.addEventListener('pointermove',e=>{
-  if(flick&&e.pointerId===flick.id&&S.state!=='wait'){const p=at(e),dx=p.x-flick.x,dy=p.y-flick.y;if(hypot(dx,dy)>26){flick=null;diveBy(dx,dy)}return}
+  if(flick&&e.pointerId===flick.id){steer(at(e));return}
   if(!swipe||e.pointerId!==swipe.id)return;
   const l=e.getCoalescedEvents?.()||[];for(const q of l.length?l:[e]){const p=at(q),a=swipe.p[swipe.p.length-1];
     if(swipe.p.length===1&&hypot(p.x-a.x,p.y-a.y)<8){swipe.t0=p.t;continue}
     if(hypot(p.x-a.x,p.y-a.y)>2)swipe.p.push(p)}
 });
-const lift=e=>{if(flick&&e.pointerId===flick.id){const f=flick;flick=null;if(e.type==='pointerup'&&S.state!=='wait'){const q=toGoal(f.x,f.y);dive(clamp(q.x,-3.1,3.1),clamp(q.y,.25,2.2))}return}if(!swipe||e.pointerId!==swipe.id)return;const s=swipe;swipe=null;if(e.type==='pointerup'&&s.p.length>1)if(!fromSwipe(s.p,max(40,at(e).t-s.t0)))idle=99};
+const lift=e=>{if(flick&&e.pointerId===flick.id){if(e.type==='pointerup'){const f=flick,p=at(e),t=max(16,p.t-f.p.t),dx=p.x-f.p.x,dy=p.y-f.p.y;if(t<220&&hypot(dx,dy)>18&&f.g>1)diveBy(dx,dy);else steer(p)}flick=null;return}if(!swipe||e.pointerId!==swipe.id)return;const s=swipe;swipe=null;if(e.type==='pointerup'&&s.p.length>1)if(!fromSwipe(s.p,max(40,at(e).t-s.t0)))idle=99};
 cv.addEventListener('pointerup',lift);cv.addEventListener('pointercancel',lift);
 addEventListener('keydown',e=>{
   if(e.target.tagName==='BUTTON')return;
@@ -650,7 +653,7 @@ function fanPose(k,i){const v=sin(i*2.7),o={p:[0,.93,0],pu:[0,1,0],pf:[.1*v,0,1]
   return o;
 }
 /* between shots he shuffles along his line, claps his gloves and spreads himself. mood is [clap, spread] */
-function idleKeeper(){const k=keeper;if(!idling()||k.dv&&S.t>PK.D-.24)return;const c=(clock+k.ph)%7.5;k.mood=[ss(2.9,3.2,c)*ss(4.5,4.2,c),ss(5.3,5.6,c)*ss(7.3,7.0,c)];
+function idleKeeper(){const k=keeper;if(!idling())return;const c=(clock+k.ph)%7.5;k.mood=[ss(2.9,3.2,c)*ss(4.5,4.2,c),ss(5.3,5.6,c)*ss(7.3,7.0,c)];
   k.x0=k.x+sin(clock*1.25+k.ph)*(k.user?.16:.42);k.step=cos(clock*1.25+k.ph);k.hx=k.x0;k.hy=1.02+abs(sin(clock*4.2))*.05}
 let tickDt=1/60,scaleNow=1,pace=16,seen=0,was=null,steady=false;
 function figures(){
@@ -717,9 +720,14 @@ function draw(){
     const b=P(ball.x,ball.y,ball.z),hard=clamp((shot.v-23)/9,0,1),k=shot.out?0:max(hard*ss(0,.08,S.t)*(1-ss(.30,.55,S.t)),ball.z>-3.6&&ball.vz>4?.75:0);if(k>.03)speedLines(b.x,b.y,k);
     if(shot.out==='Goal'&&shot.wait<.55){const o=P(ball.x,ball.y,0);speedLines(o.x,o.y,.9*(1-ss(.25,.55,shot.wait)))}
   }
-  if(PK.on&&PK.turn&&!keeper.dv&&!PK.k[1].length&&(S.state==='wait'&&S.t>.5||S.state==='run')){const o=P(keeper.x0,1.2,KZ),q=(clock*.8)%2,e=P(q<1?-2.9:2.9,1.5,KZ);arrow(o,e,0,calm?.74:q%1)}
+  if(inGoal()){
+    if(!keeper.dv&&!PK.k[1].length&&S.t>.4&&S.state!=='fly'){const q=(clock*.8)%2,o={x:W/2,y:H*.80};arrow(o,{x:o.x+(q<1?-1:1)*W*.24,y:o.y-H*.03},0,calm?.74:q%1)}
+    if(S.state==='fly'){const a=arrival();if(a.t>0){const o=P(a.x,a.y,KZ),b=o.k*.24,u=clamp(a.t/.55,0,1),bad=abs(a.x)>GW||a.y>GH;      // where it is going, and how soon
+      for(const[w,c]of[[7,'#14101f'],[3.5,bad?'#ffffff':'#ff3d3d']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.arc(o.x,o.y,b,0,7);g.stroke();g.beginPath();g.arc(o.x,o.y,b+u*o.k*.75,0,7);g.stroke()}ell(o.x,o.y,4,4,bad?'#fff':'#ff3d3d')}}
+    if(keeper.dv){const d=keeper.dv,o=P(d.x,d.y,KZ),z=o.k*.30;g.lineCap='round';for(const[w,c]of[[8,'#14101f'],[4,'#ffd21f']]){g.strokeStyle=c;g.lineWidth=w;for(const[x,y]of[[-1,-1],[1,-1],[1,1],[-1,1]]){g.beginPath();g.moveTo(o.x+x*z,o.y+y*z*.45);g.lineTo(o.x+x*z,o.y+y*z);g.lineTo(o.x+x*z*.45,o.y+y*z);g.stroke()}}}
+  }
   if(S.state==='run'){                          // the ring closes on the ball, and it is struck the moment they meet
-    const o=P(ball.x,ball.y,ball.z),u=clamp(S.t/PK.D,0,1),b=R*o.k*1.15,q=b+(1-u)*H*.13;for(const[w,c]of[[9,'#14101f'],[5,u>.72?'#ff3d3d':'#ffd21f']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.arc(o.x,o.y,q,0,7);g.stroke()}}
+    const o=P(ball.x,ball.y,ball.z),u=clamp(S.t/PK.D,0,1),b=R*o.k*1.15,q=b+(1-u)*H*.13;for(const[w,c]of[[9,'#14101f'],[5,'#ffd21f']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.arc(o.x,o.y,q,0,7);g.stroke()}}
   if(S.state==='aim'){const o=P(ball.x,ball.y,ball.z);
     if(swipe){const p=[o,...swipe.p.slice(1)];g.lineCap='round';for(let i=1;i<p.length;i++)line(p[i-1],p[i],2+8*i/p.length,`rgba(255,255,255,${.1+.55*i/p.length})`);const e=p[p.length-1];if(p.length>1){ell(e.x,e.y,20,20,'#ffffff38');ell(e.x,e.y,10,10,'#fff')}}
     else if(!key.on&&intro<=0&&(S.kick===1||PK.on&&!PK.k[0].length||idle>6)){const tx=wall.length?sign(spot.x)*2.95:-2.8,e=P(tx,1.95,0),LL=hypot(e.x-o.x,e.y-o.y);arrow(o,e,(wall.length?sign(spot.x):-1)*LL*.17,calm?.74:(clock*.55)%1)}
@@ -735,11 +743,11 @@ function tick(dt){
   if(S.state==='aim'){const a=swipe&&swipe.p.length>1?readSwipe(swipe.p,max(40,performance.now()-swipe.t0)):key.on?[key.x,key.y,23,key.c]:null;showSpeed(a?launch(...a):null);if(intro>0){intro=max(0,intro-dt/.75);moveCam()}if(!swipe){const was=idle;idle+=dt;if(was<9&&idle>=9)Booth.say('wait',0)}}
   else if(S.state==='replay')stepReplay(dt);
   else if(S.state==='wait'){if(intro>0){intro=max(0,intro-dt/.75);moveCam()}if(S.t>PK.hold){S.state='run';S.t=0;sfx.swell()}}
-  else if(S.state==='run'){diveMove(dt);if(S.t>=PK.D)strike()}
+  else if(S.state==='run'){if(S.t>=PK.D)strike()}
   else if(S.state==='over'&&PK.over&&party>0&&clock-party<9&&random()<dt*1.1)confetti(true);
   else if(S.state==='fly'){
     const near=!calm&&!shot.out&&ball.z>-3.6&&abs(ball.x)<4.6&&ball.y<3.2&&ball.vz>4;
-    acc+=dt*(near?.4:keeper.user&&!shot.out&&!calm?.50:1);while(acc>1/240){step(1/240);acc-=1/240}
+    acc+=dt*(keeper.user&&!shot.out?.36:near?.4:1);while(acc>1/240){step(1/240);acc-=1/240}
     trail.push([ball.x,ball.y,ball.z]);if(trail.length>26||shot.out&&trail.length>2)trail.splice(0,shot.out?2:1);
     if(rec.length<420)rec.push({T:clock,t:S.t,b:[ball.x,ball.y,ball.z],m:[...ball.m],k:{x0:keeper.x0,hx:keeper.hx,hy:keeper.hy,go:keeper.go,land:keeper.land,load:keeper.load,post:keeper.post,won:keeper.won},w:wall.map(p=>p.y),n:[net.a,net.e],out:shot.scored});
     if(!calm){const go=clamp((ball.z-spot.z)*.2,0,3.2);if(!shot.wallHit)cam.push+=(max(cam.push,go)-cam.push)*(1-exp(-dt*6));moveCam()}
@@ -757,7 +765,7 @@ function frame(t){
 }
 const dpr=()=>min(2,devicePixelRatio||1);
 function size(){const q=cv.parentNode.getBoundingClientRect(),d=dpr();if(!q.width||!q.height)return;W=q.width;H=q.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);if(Stage.ok){Stage.size(W,H,d*scaleNow);if(spot){place();plantGrass()}}}
-self.curveKick={S,step,shoot,newKick,tick,draw,get shot(){return shot},get spot(){return spot},get target(){return target},get ball(){return ball},get keeper(){return keeper},get wall(){return wall},fromSwipe,P,PK,startPens,toMenu,dive,diveBy,next};
+self.curveKick={S,step,shoot,newKick,tick,draw,get shot(){return shot},get spot(){return spot},get target(){return target},get ball(){return ball},get keeper(){return keeper},get wall(){return wall},fromSwipe,P,PK,startPens,toMenu,dive,diveBy,arrival,next};
 const play=()=>{sfx.boot();$('intro').hidden=true;document.body.className='';PK.on=false;S.state='aim';newKick();sfx.whistle(1);Booth.say('start',2);cv.focus({preventScroll:true})};
 $('play').onclick=play;
 const start=async d=>{
