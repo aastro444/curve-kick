@@ -635,6 +635,11 @@ hot?.snapshot?.(()=>S.state==='title'?{}:({s:{score:S.score,best:S.best,kick:S.k
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 }
 </script>
-<script>if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+<script>if('serviceWorker'in navigator&&isSecureContext){
+/* a new version swaps itself in, but never in the middle of a game */
+const sw=navigator.serviceWorker;let fresh=false;
+sw.addEventListener('message',e=>{if(e.data==='fresh'){fresh=true;if(e.ports[0])e.ports[0].postMessage('ok')}});
+setInterval(()=>{const S=self.curveKick&&curveKick.S;if(fresh&&(!S||S.state==='title'||S.state==='aim'&&S.kick===1&&!S.score&&S.t<1)){fresh=false;location.reload()}},400);
+sw.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{})}</script>
 </body>
 </html>
