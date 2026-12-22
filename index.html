@@ -252,7 +252,7 @@ function setPens(){
   const u=$('turn');u.textContent=t?'You are in goal':'You shoot';u.className=t?'show def':'show';
 }
 /* their shot. It gets a little quicker as the shootout goes on */
-function strike(){const m=PK.aim,n=PK.k[1].length;S.state='aim';shoot(m.x,m.y,rnd(19,21.5)+min(4,n*.6),rnd(-.5,.5))}
+function strike(){const m=PK.aim,n=PK.k[1].length;S.state='aim';shoot(m.x,m.y,rnd(21,24)+min(4,n*.5),rnd(-.5,.5))}
 /* Your keeper: his gloves go where your finger sends them, and you can change your mind until the ball arrives.
    dv is that spot in the goal. He sets off the moment the ball is struck */
 const inGoal=()=>PK.on&&PK.turn&&(S.state==='wait'||S.state==='run'||S.state==='fly'&&!shot.out);
@@ -262,7 +262,7 @@ const diveBy=(dx,dy)=>{const L=hypot(dx,dy)||1,u=dx/L,v=-dy/L;abs(u)<.34&&v>0?di
 function arrival(){const b=ball,t=(KZ-b.z)/max(1,b.vz);return{t,x:b.x+b.vx*t+.5*b.ax*t*t,y:max(.15,b.y+b.vy*t-.5*G*t*t)}}
 function diveMove(dt){
   const k=keeper,d=k.dv;if(!d||S.state!=='fly')return;let tx=d.x,ty=d.y;const a=arrival();
-  if(a.t>0&&abs(a.x)<3.7){const n=1-ss(.5,1.5,hypot(a.x-tx,(a.y-ty)*.7));tx=lerp(tx,clamp(a.x,-3.5,3.5),n*.85);ty=lerp(ty,min(a.y,2.45),n*.85)}      // close is good enough
+  if(a.t>0&&abs(a.x)<3.7){const n=1-ss(.4,1.45,hypot(a.x-tx,(a.y-ty)*.7));tx=lerp(tx,clamp(a.x,-3.5,3.5),n*.85);ty=lerp(ty,min(a.y,2.45),n*.85)}      // close is good enough
   const dx=tx-k.hx,dy=ty-k.hy,L=hypot(dx,dy),m=min(L,6.4*ss(-.04,.10,shot.t)*dt);
   if(L>.01){k.hx+=dx/L*m;k.hy+=dy/L*m;k.mx=lerp(k.mx,dx/L*m/dt,.06);k.vy=lerp(k.vy,dy/L*m/dt,.06)}if(abs(k.hx-k.x0)>.12||abs(ty-1.05)>.6)k.go=true;
 }
@@ -747,7 +747,7 @@ function tick(dt){
   else if(S.state==='over'&&PK.over&&party>0&&clock-party<9&&random()<dt*1.1)confetti(true);
   else if(S.state==='fly'){
     const near=!calm&&!shot.out&&ball.z>-3.6&&abs(ball.x)<4.6&&ball.y<3.2&&ball.vz>4;
-    acc+=dt*(keeper.user&&!shot.out?.36:near?.4:1);while(acc>1/240){step(1/240);acc-=1/240}
+    acc+=dt*(keeper.user&&!shot.out?.38:near?.4:1);while(acc>1/240){step(1/240);acc-=1/240}
     trail.push([ball.x,ball.y,ball.z]);if(trail.length>26||shot.out&&trail.length>2)trail.splice(0,shot.out?2:1);
     if(rec.length<420)rec.push({T:clock,t:S.t,b:[ball.x,ball.y,ball.z],m:[...ball.m],k:{x0:keeper.x0,hx:keeper.hx,hy:keeper.hy,go:keeper.go,land:keeper.land,load:keeper.load,post:keeper.post,won:keeper.won},w:wall.map(p=>p.y),n:[net.a,net.e],out:shot.scored});
     if(!calm){const go=clamp((ball.z-spot.z)*.2,0,3.2);if(!shot.wallHit)cam.push+=(max(cam.push,go)-cam.push)*(1-exp(-dt*6));moveCam()}
