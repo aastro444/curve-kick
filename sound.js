@@ -80,19 +80,20 @@ const last={},tape={};let who='kenji',on=true,box,ja,en,face,timer=0,blip=()=>{}
 const load=w=>tape[w]||(tape[w]=fetch('voice-'+w+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(d=>({raw:d})).catch(()=>{tape[w]=null;return null}));
 const hush=()=>{try{now_?.stop()}catch{}now_=null};
 async function speak(id){const w=who,t=TAKES[w][id],c=load(w),k=++speak.n;const rec=await c;if(!rec||!t||k!==speak.n)return;hush();now_=await play(rec,t[0],t[1]);if(k!==speak.n)hush()}speak.n=0;
-/* a sixteen by sixteen man with a headset, one character per pixel */
-const ART=`....hhhhhh......|...hhhhhhhh.....|..hhhhhhhhhh....|..khhsssshhk....|.kkhsssssshkk...|.kkssssssssskk..|.kksswkssKwskk..|.kksskkssKkskk..|..kssssssssss...|..ksssssssss....|...kssmmmss.....|...kkssssss.....|.....ssss.......|..rrrrwwrrrr....|.rrrrrwbwrrrrr..|.rrrrrrbrrrrrr..`.split('|'),COL={h:'#2b1a12',s:'#f0bf96',k:'#20242e',K:'#20242e',w:'#ffffff',m:'#9b2f2f',r:'#1f4fa8',b:'#c4162b'};
-function sprite(open){const g=face.getContext('2d');g.fillStyle='#8fd3f0';g.fillRect(0,0,16,16);ART.forEach((r,y)=>[...r].forEach((c,x)=>{if(COL[c]){g.fillStyle=COL[c];g.fillRect(x,y,1,1)}}));if(open){g.fillStyle='#5a1420';g.fillRect(6,10,3,2)}}
-function init(o){box=o.box;ja=o.ja;en=o.en;face=o.face;blip=o.blip;duck=o.duck;play=o.play;sprite(0);load(who)}
-function hide(){clearInterval(typing);box.className='';busy=0;duck(0);sprite(0)}
+/* the portrait: which face goes with which line, and how wide his mouth is */
+const MOOD={goal:'joy',bend:'joy',bull:'joy',under:'joy',inoff:'joy',three:'joy',six:'joy',best:'joy',Saved:'shock',Blocked:'shock',Post:'shock',Over:'shock',Wide:'shock',wait:'calm',replay:'calm',full:'calm'};let mood='calm';
+function mouth(open){face.dataset.m=mood==='calm'?(open?1:0):open?2:1}
+function dress(){face.innerHTML=self.Faces?self.Faces.draw(who):'';face.dataset.e='calm';mouth(0)}
+function init(o){box=o.box;ja=o.ja;en=o.en;face=o.face;blip=o.blip;duck=o.duck;play=o.play;dress();load(who)}
+function hide(){clearInterval(typing);box.className='';busy=0;duck(0);mouth(0)}
 /* rank: a line only interrupts one of lower rank */
 function say(key,rank=1){
   const L=LINES[key];if(!L||!on||!box)return;const now=Date.now();if(now<busy&&rank<=(say.rank||0))return;let i=Math.floor(Math.random()*L.length);if(L.length>1&&i===last[key])i=(i+1)%L.length;last[key]=i;
-  const[a,b]=L[i],id=key+'-'+i,secs=TAKES[who][id]?.[2]||2;say.rank=rank;clearTimeout(timer);clearInterval(typing);busy=now+secs*1000+150;en.textContent=b;ja.textContent='';box.className='';void box.offsetWidth;box.className=rank===3?'show loud':'show';duck(1);let n=0;const mute=!tape[who];
-  typing=setInterval(()=>{n++;ja.textContent=a.slice(0,n);sprite(n%2);if(mute&&!/[、。！？ー]/.test(a[n-1]||''))blip(n);if(n>=a.length){clearInterval(typing);let k=0;typing=setInterval(()=>{sprite(++k%2);if(Date.now()>busy-150){clearInterval(typing);sprite(0)}},110)}},42);
+  const[a,b]=L[i],id=key+'-'+i,secs=TAKES[who][id]?.[2]||2;say.rank=rank;mood=MOOD[key]||'shout';face.dataset.e=mood;clearTimeout(timer);clearInterval(typing);busy=now+secs*1000+150;en.textContent=b;ja.textContent='';box.className='';void box.offsetWidth;box.className=rank===3?'show loud':'show';duck(1);let n=0;const mute=!tape[who];
+  typing=setInterval(()=>{n++;ja.textContent=a.slice(0,n);mouth(n%2);if(mute&&!/[、。！？ー]/.test(a[n-1]||''))blip(n);if(n>=a.length){clearInterval(typing);let k=0;typing=setInterval(()=>{mouth(++k%2);if(Date.now()>busy-150){clearInterval(typing);mouth(0)}},110)}},42);
   speak(id);timer=setTimeout(hide,Math.max(1700,busy-now+450));
 }
 const man=()=>MEN.find(m=>m[0]===who);
-function nextVoice(){who=MEN[(MEN.indexOf(man())+1)%MEN.length][0];load(who);busy=0;say('goal',3);return who}
-return{init,say,LINES,TAKES,quiet(){speak.n++;hush();if(box){clearTimeout(timer);hide()}},set on(v){on=v;if(!v)this.quiet()},get on(){return on},nextVoice,set want(n){if(MEN.some(m=>m[0]===n)){who=n;load(n)}},label:()=>man()[1],credit:'AI voices and crowd: Qwen3-TTS'};
+function nextVoice(){who=MEN[(MEN.indexOf(man())+1)%MEN.length][0];load(who);dress();busy=0;say('goal',3);return who}
+return{init,say,LINES,TAKES,quiet(){speak.n++;hush();if(box){clearTimeout(timer);hide()}},set on(v){on=v;if(!v)this.quiet()},get on(){return on},nextVoice,set want(n){if(MEN.some(m=>m[0]===n)){who=n;load(n);if(face)dress()}},label:()=>man()[1],credit:'AI voices and crowd: Qwen3-TTS'};
 })();

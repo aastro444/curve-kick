@@ -89,14 +89,17 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 #speed i{display:block;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--sun) var(--p,0%),#ffffff2e var(--p,0%))}
 #speed.lock b{color:var(--sun);animation:hit .3s cubic-bezier(.2,1.7,.4,1)}
 /* the commentator's text box, drawn like a handheld console's */
-#cap{position:absolute;z-index:2;left:50%;bottom:14px;width:min(430px,calc(100% - 24px));transform:translate(-50%,8px);display:flex;gap:10px;align-items:center;padding:7px 12px 7px 8px;background:#fbfbf2;color:#23233a;border-radius:7px;box-shadow:0 0 0 2px #fbfbf2,0 0 0 4px #3a5fb0,0 0 0 6px #14224a,0 10px 24px #0006;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
+#cap{position:absolute;z-index:2;left:50%;bottom:14px;width:min(430px,calc(100% - 24px));transform:translate(-50%,8px);display:flex;gap:10px;align-items:center;padding:8px 12px 8px 112px;min-height:64px;background:#fbfbf2;color:#23233a;border-radius:7px;box-shadow:0 0 0 2px #fbfbf2,0 0 0 4px #3a5fb0,0 0 0 6px #14224a,0 10px 24px #0006;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
 #cap.show{opacity:1;transform:translate(-50%,0)}
 #cap.loud{box-shadow:0 0 0 2px #fbfbf2,0 0 0 4px #d3172e,0 0 0 6px #5a0a14,0 10px 24px #0006;animation:roar .42s linear}
 @keyframes roar{0%,100%{margin-left:0}15%,45%,75%{margin-left:-5px}30%,60%,90%{margin-left:5px}}
-#cap canvas{position:static;flex:none;width:48px;height:48px;border-radius:3px;image-rendering:pixelated}
-#cap p{margin:0;min-height:26px;font:400 21px/26px DotGothic16,"Hiragino Sans","Noto Sans JP",sans-serif;white-space:nowrap}
+#capface{position:absolute;left:4px;bottom:-3px;width:104px;height:107px;overflow:visible;filter:drop-shadow(0 4px 6px #0005)}
+#capface .e,#capface .m{display:none}#capface[data-e=calm] .calm,#capface[data-e=shout] .shout,#capface[data-e=joy] .joy,#capface[data-e=shock] .shock,#capface[data-m="0"] .m0,#capface[data-m="1"] .m1,#capface[data-m="2"] .m2{display:inline}
+#capface .rays{transform-origin:60px 60px;animation:turn 9s linear infinite}#cap.loud #capface .rays{animation-duration:2.6s}@keyframes turn{to{transform:rotate(360deg)}}
+#cap.show #capface .bob{animation:bob .32s ease-in-out infinite alternate}#cap:not(.show) #capface *{animation:none}@keyframes bob{to{transform:translateY(-2.5px)}}
+#cap.show #capface{animation:pop .28s cubic-bezier(.2,1.7,.4,1)}@keyframes pop{from{transform:scale(.6) rotate(-8deg)}}
+#cap p{margin:0;min-height:26px;font:400 clamp(15px,4.75vw,21px)/26px DotGothic16,"Hiragino Sans","Noto Sans JP",sans-serif;white-space:nowrap}
 #cap small{display:block;font-size:15px;line-height:18px;color:#5a5f7c}
-@media(max-width:380px){#cap p{font-size:18px}}
 #game:has(#over:not([hidden])) #cap{bottom:auto;top:84px}
 #cap.show~#tip{opacity:0}
 #snd{position:absolute;z-index:3;right:12px;top:74px;width:218px;padding:6px;border-radius:8px;background:#0b1512ee;box-shadow:inset 0 0 0 1px #ffffff1f,0 10px 30px #0007}
@@ -129,7 +132,7 @@ body.title #hud{opacity:0;transform:translateY(-16px)}
 <div id="msg" role="status" aria-live="polite"><b lang="ja"></b><strong></strong><span></span></div>
 <div id="replay">Replay</div>
 <div id="speed"><small id="kmh">Ball speed</small><p><b id="mph">0</b>mph</p><i></i></div>
-<div id="cap" aria-live="polite"><canvas id="capface" width="16" height="16"></canvas><div><p id="capja" lang="ja"></p><small id="capen"></small></div></div>
+<div id="cap" aria-live="polite"><svg id="capface" viewBox="0 0 120 124" data-e="calm" data-m="0" aria-hidden="true"></svg><div><p id="capja" lang="ja"></p><small id="capen"></small></div></div>
 <div id="tip"><span id="tiptext"></span><em>Keys: arrows aim, A and D curl, Space shoots</em></div>
 <section class="sheet busy" id="intro"><h1><b lang="ja">カーブキック</b>Curve kick</h1><p id="introtext">Swipe up from the ball. Bend the swipe to bend the shot.</p><button id="play" disabled>Loading</button></section>
 <section class="sheet" id="over" hidden role="dialog" aria-labelledby="oh"><h1 id="oh">Full time</h1><div class="big" id="ofs">0</div><p id="ofd"></p><button id="again">Play again</button></section>
@@ -146,6 +149,7 @@ body.title #hud{opacity:0;transform:translateY(-16px)}
 <script src="players.js"></script>
 <script src="players3d.js"></script>
 <script src="stage.js"></script>
+<script src="faces.js"></script>
 <script src="sound.js"></script>
 <script>
 {
@@ -516,7 +520,7 @@ function fanPose(k,i){const v=sin(i*2.7),o={p:[0,.93,0],pu:[0,1,0],pf:[.1*v,0,1]
 /* between shots he shuffles along his line, claps his gloves and spreads himself. mood is [clap, spread] */
 function idleKeeper(){const k=keeper;if(!idling())return;const c=(clock+k.ph)%7.5;k.mood=[ss(2.9,3.2,c)*ss(4.5,4.2,c),ss(5.3,5.6,c)*ss(7.3,7.0,c)];
   k.x0=k.x+sin(clock*1.25+k.ph)*.42;k.step=cos(clock*1.25+k.ph);k.hx=k.x0;k.hy=1.02+abs(sin(clock*4.2))*.05}
-let tickDt=1/60,scaleNow=1,pace=16,seen=0,stuck=0,was=null,steady=false;
+let tickDt=1/60,scaleNow=1,pace=16,seen=0,was=null,steady=false;
 function figures(){
   const ease=min(1,.18*60*tickDt),figs=[];
   wall.forEach((p,i)=>{const w=wallPose(p);p.pose=p.pose?P3.mixPose(p.pose,w,p.y>0?.6:ease):w;P3.solve(p.pose,wallBones[i]);figs.push({look:LOOKS[p.k],bones:wallBones[i],base:[p.x,0,p.z,Math.atan2(p.x-spot.x,p.z-spot.z)],h:p.h})});
@@ -606,8 +610,8 @@ function frame(t){
   const raw=t-last;last=t;requestAnimationFrame(frame);if(!W||document.hidden)return;
   /* keep the frame rate up: first give up pixels, then grass and smoothing. If that doesn't help, the phone is capping the rate, so put it back */
   if(raw<400&&!steady){pace=pace*.96+raw*.04;if(++seen>90&&pace>23){
-    if(was&&pace>was.pace*.93&&++stuck>1){steady=true;scaleNow=1;Stage.quality=2}
-    else{was={pace};if(scaleNow>.66)scaleNow*=.82;else if(Stage.quality>0){Stage.quality--;scaleNow=.8}else steady=true}
+    if(was&&pace>was.pace*.93){steady=true;scaleNow=was.scale;Stage.quality=was.q}
+    else{was={pace,scale:scaleNow,q:Stage.quality};if(Stage.quality>1)Stage.quality=1;else if(scaleNow>.8)scaleNow*=.88;else if(Stage.quality>0)Stage.quality=0;else steady=true}
     seen=0;plantGrass();Stage.size(W,H,dpr()*scaleNow)}}
   tick(min(.034,raw/1000||0));draw();
 }

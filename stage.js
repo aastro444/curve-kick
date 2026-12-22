@@ -248,7 +248,7 @@ function draw(s){
   /* the scene */
   gl.bindFramebuffer(gl.FRAMEBUFFER,fb.ms.f);gl.viewport(0,0,fb.ms.w,fb.ms.h);gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);
   gl.enable(gl.CULL_FACE);u=common(T.skin,c);gl.uniform1f(u.uDecal,1);gl.uniform1f(u.uFlat,0);for(const f of s.figs)figure(f,T.skin,0);
-  if(quality>0){gl.cullFace(gl.FRONT);u=common(T.ink,c);gl.uniform1f(u.uInk,.00115*(700/c.f));gl.uniform3fv(u.uEyeV,c.e);for(const f of s.figs)figure(f,T.ink,2);gl.cullFace(gl.BACK)}gl.disable(gl.CULL_FACE);
+  {gl.cullFace(gl.FRONT);u=common(T.ink,c);gl.uniform1f(u.uInk,.00115*(700/c.f));gl.uniform3fv(u.uEyeV,c.e);for(const f of s.figs)figure(f,T.ink,2);gl.cullFace(gl.BACK)}gl.disable(gl.CULL_FACE);
   u=common(T.ball,c);gl.uniform4f(u.uBall,s.ball.x,s.ball.y,s.ball.z,.112);const m=s.ball.m;gl.uniformMatrix3fv(u.uBM,false,[m[0],m[3],m[6],m[1],m[4],m[7],m[2],m[5],m[8]]);gl.uniform4fv(u.uF,G.faces);gl.bindVertexArray(G.ballV);gl.drawElements(gl.TRIANGLES,G.ballN,gl.UNSIGNED_SHORT,0);
   u=common(T.stat,c);unit(1,G.led,u.uL);gl.uniform1f(u.uCheer,s.cheer);gl.bindVertexArray(G.statV);gl.drawArrays(gl.TRIANGLES,0,G.statN);if(s.target){gl.bindVertexArray(G.targV);gl.drawArrays(gl.TRIANGLES,0,G.targN)}
   if(bladeN&&s.blades){u=common(T.blade,c);gl.uniform4f(u.uBall,s.ball.x,s.ball.y,s.ball.z,0);gl.bindVertexArray(G.bladeV);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,5,bladeN)}
