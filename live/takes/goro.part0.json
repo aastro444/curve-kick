@@ -1,90 +1,58 @@
 {
-"goal-3": {
-"pitch": 286,
-"top": 423,
-"bite": -1.3,
-"secs": 2.6,
-"heard": "刺さったー!ゴール!",
+"g-bra-0": {
+"pitch": 353,
+"top": 393,
+"bite": 1.0,
+"secs": 3.28,
+"heard": "ブラジル決めたー!",
 "match": 1.0
 },
-"hard-1": {
-"pitch": 387,
-"top": 429,
-"bite": 1.9,
-"secs": 2.16,
-"heard": "すごい、スピードだー!",
-"match": 1.0
-},
-"Blocked-2": {
-"pitch": 348,
-"top": 375,
-"bite": 9.5,
-"secs": 2.29,
-"heard": "跳ね返されたー!",
-"match": 1.0
-},
-"Over-1": {
-"pitch": 302,
-"top": 348,
-"bite": -2.0,
-"secs": 1.51,
-"heard": "高すぎるー!",
-"match": 1.0
-},
-"g-usa-1": {
-"pitch": 429,
-"top": 444,
-"bite": 4.5,
-"secs": 2.24,
-"heard": "アメリカ!強い!イー!",
-"match": 0.92
-},
-"goal-6": {
-"pitch": 462,
-"top": 500,
-"bite": 4.2,
-"secs": 2.16,
-"heard": "これぞ、エースだー!",
-"match": 1.0
-},
-"hard-2": {
-"pitch": 293,
-"top": 444,
-"bite": 4.2,
-"secs": 4.35,
-"heard": "ダンガンシュートだー!",
-"match": 0.57
-},
-"replay-1": {
-"pitch": 312,
-"top": 375,
-"bite": -0.7,
-"secs": 3.31,
-"heard": "この一撃を、見よー!",
-"match": 1.0
-},
-"full-1": {
-"pitch": 381,
+"w-arg-0": {
+"pitch": 324,
 "top": 407,
-"bite": 1.7,
-"secs": 3.82,
-"heard": "ここまでだー!よく戦ったー!",
-"match": 1.0
-},
-"snow-0": {
-"pitch": 308,
-"top": 387,
-"bite": 1.2,
+"bite": 2.3,
 "secs": 4.83,
-"heard": "雪だー!雪の中の戦いだー!",
+"heard": "アルゼンチンの勝利だー!",
 "match": 1.0
 },
-"guard-0": {
-"pitch": 364,
-"top": 404,
-"bite": 1.1,
-"secs": 2.99,
-"heard": "まさにしごしんだー!",
+"g-eng-0": {
+"pitch": 320,
+"top": 421,
+"bite": 3.5,
+"secs": 4.32,
+"heard": "イングランド、キメたーーーーい!",
+"match": 0.74
+},
+"w-esp-0": {
+"pitch": 348,
+"top": 408,
+"bite": 5.3,
+"secs": 3.44,
+"heard": "スペインノ、シューリダール!",
 "match": 0.44
+},
+"g-por-0": {
+"pitch": 353,
+"top": 444,
+"bite": 1.9,
+"secs": 3.32,
+"heard": "ポルドガル、決めたー!",
+"match": 0.88
+},
+"w-ita-0": {
+"pitch": 324,
+"top": 407,
+"bite": 1.0,
+"secs": 3.92,
+"heard": "イタリアの勝利だー!",
+"match": 1.0
+},
+"g-kor-0": {
+"pitch": 312,
+"top": 462,
+"bite": 1.5,
+"secs": 2.85,
+"heard": "韓国決めたー!",
+"match": 1.0
 }
 }

@@ -1,90 +1,58 @@
 {
-"goal-4": {
-"pitch": 539,
-"top": 600,
-"bite": 6.1,
-"secs": 2.3,
-"heard": "これはもう、 経術だー!",
-"match": 0.88
-},
-"curl-1": {
-"pitch": 353,
-"top": 507,
-"bite": -2.0,
-"secs": 1.33,
-"heard": "大きく曲がるぞー!",
-"match": 1.0
-},
-"Wide-1": {
+"g-bra-0": {
 "pitch": 533,
 "top": 585,
-"bite": 5.1,
-"secs": 1.73,
-"heard": "枠の外だー!",
+"bite": 6.3,
+"secs": 2.47,
+"heard": "ブラジル、決めたー!",
 "match": 1.0
 },
-"pen-1": {
-"pitch": 558,
+"w-arg-0": {
+"pitch": 480,
 "top": 600,
-"bite": 2.9,
-"secs": 2.59,
-"heard": "キーパーとの一級打ちだー!",
-"match": 0.89
-},
-"g-jpn-1": {
-"pitch": 475,
-"top": 511,
-"bite": -2.4,
-"secs": 1.64,
-"heard": "ニッポ、サイコー!",
-"match": 0.5
-},
-"goal-7": {
-"pitch": 429,
-"top": 533,
-"bite": -0.5,
-"secs": 1.44,
-"heard": "ボンクなしのゴール!",
-"match": 0.67
-},
-"Saved-3": {
-"pitch": 565,
-"top": 585,
-"bite": 7.2,
-"secs": 2.19,
-"heard": "キーパー、飛んだー!",
+"bite": 5.7,
+"secs": 2.79,
+"heard": "アルゼンチンの勝利だー!",
 "match": 1.0
 },
-"wait-1": {
-"pitch": 414,
-"top": 469,
-"bite": 0.2,
-"secs": 1.77,
-"heard": "静まり帰るスタジアム!",
-"match": 0.9
+"g-eng-0": {
+"pitch": 585,
+"top": 600,
+"bite": 9.0,
+"secs": 2.45,
+"heard": "イングランド、決めたー!",
+"match": 1.0
 },
-"low-0": {
+"w-esp-0": {
+"pitch": 600,
+"top": 600,
+"bite": 9.5,
+"secs": 2.48,
+"heard": "スペインの勝利だー!",
+"match": 1.0
+},
+"g-por-0": {
+"pitch": 585,
+"top": 600,
+"bite": 7.0,
+"secs": 2.69,
+"heard": "ポルトガール!決めたー!",
+"match": 1.0
+},
+"w-ita-0": {
+"pitch": 453,
+"top": 585,
+"bite": 5.3,
+"secs": 2.84,
+"heard": "イタリアの勝利だー!",
+"match": 1.0
+},
+"g-kor-0": {
 "pitch": 545,
-"top": 585,
-"bite": 6.4,
-"secs": 2.15,
-"heard": "死を洗うシュートだー!",
-"match": 0.75
-},
-"sunset-0": {
-"pitch": 375,
-"top": 500,
-"bite": 1.0,
-"secs": 1.83,
-"heard": "夕日が燃えているー!",
-"match": 1.0
-},
-"ouch-0": {
-"pitch": 522,
-"top": 615,
-"bite": 6.4,
-"secs": 3.89,
-"heard": "やられたー! まだまだこれからだー!",
-"match": 1.0
+"top": 600,
+"bite": 5.5,
+"secs": 1.81,
+"heard": "韓国、締めたー!",
+"match": 0.8
 }
 }

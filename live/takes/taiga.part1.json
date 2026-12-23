@@ -1,82 +1,58 @@
 {
-"shot-2": {
-"pitch": 571,
-"top": 585,
-"bite": 10.4,
-"secs": 1.44,
-"heard": "放ったー!",
-"match": 1.0
-},
-"Saved-2": {
-"pitch": 545,
-"top": 609,
-"bite": 7.8,
-"secs": 2.13,
-"heard": "信じられないセーブだー!",
-"match": 1.0
-},
-"Post-1": {
-"pitch": 533,
+"w-bra-0": {
+"pitch": 522,
 "top": 600,
-"bite": 5.2,
-"secs": 2.01,
-"heard": "あと少しだったー!",
+"bite": 3.4,
+"secs": 2.13,
+"heard": "ブラジルの勝利だー!",
 "match": 1.0
 },
-"start-2": {
-"pitch": 348,
-"top": 486,
-"bite": 0.8,
-"secs": 1.77,
-"heard": "スタジアムが燃えている!",
-"match": 1.0
-},
-"goal-5": {
+"g-fra-0": {
 "pitch": 545,
-"top": 615,
-"bite": 4.8,
-"secs": 2.2,
-"heard": "ネットが揺れたー!",
-"match": 1.0
-},
-"shot-3": {
-"pitch": 511,
 "top": 585,
-"bite": 7.0,
-"secs": 1.59,
-"heard": "振り抜いたー!",
+"bite": 6.0,
+"secs": 2.88,
+"heard": "フランス、決めたー!",
 "match": 1.0
 },
-"Blocked-3": {
+"w-eng-0": {
 "pitch": 585,
 "top": 615,
+"bite": 5.7,
+"secs": 2.58,
+"heard": "イングランドの勝利だー!",
+"match": 1.0
+},
+"g-ger-0": {
+"pitch": 565,
+"top": 600,
 "bite": 6.6,
-"secs": 1.78,
-"heard": "壁が高いよー!",
+"secs": 1.84,
+"heard": "ドイツ、閉めたー!",
+"match": 0.83
+},
+"w-por-0": {
+"pitch": 558,
+"top": 600,
+"bite": 4.9,
+"secs": 2.73,
+"heard": "ポルトガルド!勝利だー!",
 "match": 0.89
 },
-"three-1": {
-"pitch": 453,
+"g-mex-0": {
+"pitch": 511,
 "top": 571,
-"bite": 1.8,
-"secs": 2.67,
-"heard": "絶好調だー! 乗ってきたぞー!",
+"bite": 3.0,
+"secs": 2.22,
+"heard": "メキシコ、決めたー!",
 "match": 1.0
 },
-"rain-0": {
-"pitch": 533,
-"top": 600,
-"bite": 4.7,
-"secs": 3.41,
-"heard": "雨だー!雨が降ってきたぞー!",
-"match": 1.0
-},
-"slump-0": {
+"w-kor-0": {
 "pitch": 585,
-"top": 600,
-"bite": 5.3,
-"secs": 3.25,
-"heard": "どうしたー! 落ち着いていけー!",
+"top": 649,
+"bite": 8.3,
+"secs": 2.5,
+"heard": "韓国の勝利だー!",
 "match": 1.0
 }
 }

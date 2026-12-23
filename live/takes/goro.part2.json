@@ -1,82 +1,50 @@
 {
-"shot-2": {
-"pitch": 462,
-"top": 500,
-"bite": 3.0,
-"secs": 2.24,
-"heard": "放ったー!",
-"match": 1.0
-},
-"Saved-2": {
-"pitch": 298,
-"top": 375,
-"bite": 4.3,
-"secs": 5.36,
-"heard": "信じられないセーブだー!",
-"match": 1.0
-},
-"Post-1": {
-"pitch": 364,
-"top": 399,
-"bite": 5.9,
-"secs": 1.75,
-"heard": "あと少しだったー!",
-"match": 1.0
-},
-"start-2": {
-"pitch": 414,
-"top": 453,
-"bite": 1.2,
-"secs": 2.52,
-"heard": "スタジアムが燃えているー!",
-"match": 1.0
-},
-"goal-5": {
-"pitch": 348,
-"top": 381,
-"bite": 4.5,
-"secs": 3.28,
-"heard": "ネットが揺れたー!",
-"match": 1.0
-},
-"shot-3": {
-"pitch": 397,
-"top": 436,
-"bite": -3.4,
-"secs": 1.35,
-"heard": "振り抜いたー!",
-"match": 1.0
-},
-"Blocked-3": {
-"pitch": 316,
-"top": 429,
-"bite": 5.2,
-"secs": 2.08,
-"heard": "壁が、高い! あー!",
-"match": 0.89
-},
-"three-1": {
-"pitch": 348,
-"top": 429,
-"bite": 3.1,
-"secs": 4.96,
-"heard": "絶好調だー! 乗ってきたぞー!",
-"match": 1.0
-},
-"rain-0": {
-"pitch": 353,
-"top": 387,
-"bite": 0.2,
-"secs": 4.63,
-"heard": "雨だー!雨が降ってきたぞー!",
-"match": 1.0
-},
-"slump-0": {
+"g-arg-0": {
 "pitch": 393,
-"top": 414,
-"bite": 0.4,
-"secs": 1.96,
-"heard": "落ち着いていけー!",
-"match": 0.78
+"top": 436,
+"bite": 4.2,
+"secs": 3.11,
+"heard": "アルゼンチン、決めたー!",
+"match": 1.0
+},
+"w-fra-0": {
+"pitch": 366,
+"top": 436,
+"bite": 1.7,
+"secs": 2.95,
+"heard": "フランスの勝利だー!",
+"match": 1.0
+},
+"g-esp-0": {
+"pitch": 387,
+"top": 429,
+"bite": 4.8,
+"secs": 2.18,
+"heard": "スピン決めたー!",
+"match": 0.77
+},
+"w-ger-0": {
+"pitch": 316,
+"top": 471,
+"bite": -1.8,
+"secs": 3.2,
+"heard": "ドイツの勝利だー!",
+"match": 1.0
+},
+"g-ita-0": {
+"pitch": 358,
+"top": 387,
+"bite": 5.8,
+"secs": 4.16,
+"heard": "イタリア決めたーーーーー!",
+"match": 1.0
+},
+"w-mex-0": {
+"pitch": 356,
+"top": 453,
+"bite": 1.5,
+"secs": 2.72,
+"heard": "メキシコの勝利だー!",
+"match": 1.0
 }
 }
