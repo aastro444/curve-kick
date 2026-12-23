@@ -1,0 +1,130 @@
+{
+"pen-0": {
+"pitch": 329,
+"top": 359,
+"bite": 5.5,
+"secs": 2.22,
+"heard": "いいぞ!一気打ちじゃー!",
+"match": 0.59
+},
+"shot-0": {
+"pitch": 421,
+"top": 429,
+"bite": -0.2,
+"secs": 1.42,
+"heard": "放ったー!",
+"match": 1.0
+},
+"hard-0": {
+"pitch": 462,
+"top": 475,
+"bite": -2.2,
+"secs": 1.91,
+"heard": "なんと言う、合球じゃー!",
+"match": 0.78
+},
+"goal-2": {
+"pitch": 364,
+"top": 380,
+"bite": 2.7,
+"secs": 1.66,
+"heard": "打ち取ったりー!",
+"match": 0.83
+},
+"under-0": {
+"pitch": 471,
+"top": 511,
+"bite": -1.3,
+"secs": 2.7,
+"heard": "足元、すり抜けたー!",
+"match": 0.93
+},
+"six-0": {
+"pitch": 387,
+"top": 480,
+"bite": 2.8,
+"secs": 4.21,
+"heard": "6連続!もはや、伝説じゃー!",
+"match": 0.9
+},
+"Blocked-0": {
+"pitch": 353,
+"top": 444,
+"bite": 7.2,
+"secs": 3.41,
+"heard": "胸、壁にハマまれたー!",
+"match": 0.62
+},
+"Over-0": {
+"pitch": 462,
+"top": 490,
+"bite": 1.4,
+"secs": 1.7,
+"heard": "天まで飛んだー!",
+"match": 1.0
+},
+"replay-0": {
+"pitch": 381,
+"top": 407,
+"bite": -2.0,
+"secs": 2.27,
+"heard": "もう一度、トクトミヨー!",
+"match": 0.44
+},
+"pk-0": {
+"pitch": 387,
+"top": 405,
+"bite": 3.3,
+"secs": 3.16,
+"heard": "いざ、決戦、PK戦者!",
+"match": 0.59
+},
+"sudden-0": {
+"pitch": 381,
+"top": 436,
+"bite": 1.5,
+"secs": 2.84,
+"heard": "サドンです! 真剣勝負じゃー!",
+"match": 0.82
+},
+"w-usa-0": {
+"pitch": 369,
+"top": 414,
+"bite": 3.8,
+"secs": 4.23,
+"heard": "アメリカの勝利じゃー!",
+"match": 1.0
+},
+"goal-4": {
+"pitch": 387,
+"top": 407,
+"bite": 3.3,
+"secs": 1.89,
+"heard": "天下一兵じゃー!",
+"match": 0.83
+},
+"low-0": {
+"pitch": 453,
+"top": 471,
+"bite": -1.1,
+"secs": 2.86,
+"heard": "死を払う!大蛇のごとしぃぃぃ!",
+"match": 0.7
+},
+"sunset-0": {
+"pitch": 358,
+"top": 462,
+"bite": 2.2,
+"secs": 2.13,
+"heard": "ユービヒが、真っ赤じゃー!",
+"match": 0.71
+},
+"ouch-0": {
+"pitch": 393,
+"top": 505,
+"bite": 2.9,
+"secs": 3.24,
+"heard": "深ぐー!次で取り返すのじゃー!",
+"match": 0.82
+}
+}

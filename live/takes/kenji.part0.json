@@ -1,0 +1,90 @@
+{
+"goal-4": {
+"pitch": 407,
+"top": 667,
+"bite": -0.0,
+"secs": 4.18,
+"heard": "これはもう、芸術だー!",
+"match": 1.0
+},
+"curl-1": {
+"pitch": 312,
+"top": 400,
+"bite": 1.7,
+"secs": 1.9,
+"heard": "大きく曲がるぞー!",
+"match": 1.0
+},
+"Wide-1": {
+"pitch": 372,
+"top": 428,
+"bite": 2.0,
+"secs": 1.92,
+"heard": "枠の外だー!",
+"match": 1.0
+},
+"pen-1": {
+"pitch": 366,
+"top": 462,
+"bite": 2.3,
+"secs": 3.01,
+"heard": "キーパーとの一気打ちだー!",
+"match": 0.89
+},
+"g-jpn-1": {
+"pitch": 369,
+"top": 439,
+"bite": -3.7,
+"secs": 2.0,
+"heard": "日本、最高!",
+"match": 0.4
+},
+"goal-7": {
+"pitch": 356,
+"top": 453,
+"bite": -0.2,
+"secs": 1.95,
+"heard": "ボンクなしのゴール!",
+"match": 0.67
+},
+"Saved-3": {
+"pitch": 429,
+"top": 569,
+"bite": 3.6,
+"secs": 2.13,
+"heard": "キーパー、飛んだー!",
+"match": 1.0
+},
+"wait-1": {
+"pitch": 393,
+"top": 500,
+"bite": -2.4,
+"secs": 3.05,
+"heard": "静まり帰るスタジアムー!",
+"match": 0.9
+},
+"low-0": {
+"pitch": 471,
+"top": 545,
+"bite": 4.1,
+"secs": 3.41,
+"heard": "死を払う、シュートだー!",
+"match": 0.75
+},
+"sunset-0": {
+"pitch": 286,
+"top": 373,
+"bite": 0.5,
+"secs": 1.67,
+"heard": "夕日が燃えているー!",
+"match": 1.0
+},
+"ouch-0": {
+"pitch": 462,
+"top": 533,
+"bite": 4.5,
+"secs": 3.87,
+"heard": "やられたー!まだまだこれからだー!",
+"match": 1.0
+}
+}

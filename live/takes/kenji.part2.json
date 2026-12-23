@@ -1,0 +1,82 @@
+{
+"hard-1": {
+"pitch": 436,
+"top": 500,
+"bite": 3.6,
+"secs": 2.15,
+"heard": "凄いスピードだー!",
+"match": 0.77
+},
+"Blocked-2": {
+"pitch": 384,
+"top": 444,
+"bite": 2.7,
+"secs": 1.96,
+"heard": "跳ね返されたー!",
+"match": 1.0
+},
+"Over-1": {
+"pitch": 444,
+"top": 480,
+"bite": 3.4,
+"secs": 1.54,
+"heard": "高すぎるー!",
+"match": 1.0
+},
+"g-usa-1": {
+"pitch": 393,
+"top": 530,
+"bite": 4.9,
+"secs": 2.73,
+"heard": "アメリカ! 強い!",
+"match": 1.0
+},
+"goal-6": {
+"pitch": 511,
+"top": 533,
+"bite": 5.3,
+"secs": 3.43,
+"heard": "これぞ、エースだー!",
+"match": 1.0
+},
+"hard-2": {
+"pitch": 511,
+"top": 558,
+"bite": 4.1,
+"secs": 2.16,
+"heard": "ダンバンル、シュートだー!",
+"match": 0.53
+},
+"replay-1": {
+"pitch": 289,
+"top": 414,
+"bite": 2.1,
+"secs": 2.41,
+"heard": "この一撃を、見よう!",
+"match": 0.93
+},
+"full-1": {
+"pitch": 522,
+"top": 571,
+"bite": 5.0,
+"secs": 4.83,
+"heard": "ここまでだー!よく戦ったー!",
+"match": 1.0
+},
+"snow-0": {
+"pitch": 387,
+"top": 444,
+"bite": 2.3,
+"secs": 4.72,
+"heard": "雪だー! 雪田のがかの戦いだー!",
+"match": 0.8
+},
+"guard-0": {
+"pitch": 462,
+"top": 522,
+"bite": 4.1,
+"secs": 3.79,
+"heard": "守ったー!まさに守護神だー!",
+"match": 1.0
+}
+}

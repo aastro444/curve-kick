@@ -1,0 +1,82 @@
+{
+"hard-1": {
+"pitch": 522,
+"top": 571,
+"bite": 5.9,
+"secs": 2.07,
+"heard": "すごいスピードだー!",
+"match": 1.0
+},
+"Blocked-2": {
+"pitch": 393,
+"top": 522,
+"bite": 0.8,
+"secs": 1.86,
+"heard": "跳ね返されたー!",
+"match": 1.0
+},
+"Over-1": {
+"pitch": 471,
+"top": 585,
+"bite": 5.1,
+"secs": 1.11,
+"heard": "高すぎるー!",
+"match": 1.0
+},
+"g-usa-1": {
+"pitch": 558,
+"top": 600,
+"bite": 7.3,
+"secs": 3.2,
+"heard": "アメリカ、強い!",
+"match": 1.0
+},
+"goal-6": {
+"pitch": 558,
+"top": 615,
+"bite": 2.8,
+"secs": 1.78,
+"heard": "これぞ、エースだー!",
+"match": 1.0
+},
+"hard-2": {
+"pitch": 600,
+"top": 667,
+"bite": 6.9,
+"secs": 1.87,
+"heard": "弾丸シュートだー!",
+"match": 1.0
+},
+"replay-1": {
+"pitch": 429,
+"top": 500,
+"bite": -1.1,
+"secs": 1.83,
+"heard": "この一撃を、見よう!",
+"match": 0.93
+},
+"full-1": {
+"pitch": 545,
+"top": 600,
+"bite": 5.4,
+"secs": 2.5,
+"heard": "ここまでだ!よく戦ったー!",
+"match": 1.0
+},
+"snow-0": {
+"pitch": 558,
+"top": 600,
+"bite": 5.7,
+"secs": 5.04,
+"heard": "雪だー!雪だのかの戦いだー!",
+"match": 0.84
+},
+"guard-0": {
+"pitch": 545,
+"top": 590,
+"bite": 5.5,
+"secs": 4.0,
+"heard": "守ったー!まさに守護人だー!",
+"match": 0.9
+}
+}

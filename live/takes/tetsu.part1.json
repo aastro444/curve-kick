@@ -1,0 +1,130 @@
+{
+"pen-0": {
+"pitch": 490,
+"top": 533,
+"bite": 3.6,
+"secs": 4.77,
+"heard": "来たでー! ペナルティーやー!",
+"match": 1.0
+},
+"shot-0": {
+"pitch": 387,
+"top": 444,
+"bite": -0.4,
+"secs": 2.5,
+"heard": "撃ったでー!",
+"match": 0.75
+},
+"hard-0": {
+"pitch": 381,
+"top": 412,
+"bite": -0.3,
+"secs": 2.57,
+"heard": "永久代級やー!",
+"match": 0.17
+},
+"goal-2": {
+"pitch": 429,
+"top": 462,
+"bite": 0.6,
+"secs": 3.33,
+"heard": "よっしゃー! 最高やー!",
+"match": 1.0
+},
+"under-0": {
+"pitch": 495,
+"top": 545,
+"bite": 4.6,
+"secs": 3.49,
+"heard": "壁の下、抜け寄ったー!",
+"match": 0.88
+},
+"six-0": {
+"pitch": 436,
+"top": 454,
+"bite": -0.5,
+"secs": 3.31,
+"heard": "6連続、ほんまかいだー!",
+"match": 0.78
+},
+"Blocked-0": {
+"pitch": 400,
+"top": 545,
+"bite": 4.1,
+"secs": 3.75,
+"heard": "壁やー、壁に当たったー!",
+"match": 1.0
+},
+"Over-0": {
+"pitch": 471,
+"top": 545,
+"bite": 2.2,
+"secs": 3.42,
+"heard": "高い、高い、高すぎやー!",
+"match": 1.0
+},
+"replay-0": {
+"pitch": 407,
+"top": 462,
+"bite": 0.2,
+"secs": 2.19,
+"heard": "もう一辺見てやー!",
+"match": 0.62
+},
+"pk-0": {
+"pitch": 316,
+"top": 393,
+"bite": 0.6,
+"secs": 4.08,
+"heard": "さあ、運命のPK戦屋でー!",
+"match": 0.7
+},
+"sudden-0": {
+"pitch": 348,
+"top": 381,
+"bite": -2.6,
+"secs": 3.21,
+"heard": "サドンです、突入やー!",
+"match": 0.75
+},
+"w-usa-0": {
+"pitch": 407,
+"top": 545,
+"bite": 3.7,
+"secs": 3.22,
+"heard": "アメリカの勝ちやー!",
+"match": 1.0
+},
+"goal-4": {
+"pitch": 340,
+"top": 375,
+"bite": -1.8,
+"secs": 2.43,
+"heard": "たこ焼き、おごったるわー!",
+"match": 1.0
+},
+"low-0": {
+"pitch": 381,
+"top": 462,
+"bite": -0.8,
+"secs": 3.06,
+"heard": "チベタを転がしよったー!",
+"match": 0.7
+},
+"sunset-0": {
+"pitch": 329,
+"top": 358,
+"bite": 2.5,
+"secs": 2.91,
+"heard": "えー、夕焼けやー!",
+"match": 0.91
+},
+"ouch-0": {
+"pitch": 466,
+"top": 571,
+"bite": 2.2,
+"secs": 4.97,
+"heard": "やられてもったー! まだいけるでー!",
+"match": 0.92
+}
+}

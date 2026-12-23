@@ -1,0 +1,82 @@
+{
+"shot-2": {
+"pitch": 414,
+"top": 429,
+"bite": 3.5,
+"secs": 1.97,
+"heard": "放ったー!",
+"match": 1.0
+},
+"Saved-2": {
+"pitch": 387,
+"top": 444,
+"bite": 0.5,
+"secs": 2.42,
+"heard": "信じられないセーブだー!",
+"match": 1.0
+},
+"Post-1": {
+"pitch": 358,
+"top": 369,
+"bite": 1.6,
+"secs": 2.16,
+"heard": "あと少しだったー!",
+"match": 1.0
+},
+"start-2": {
+"pitch": 348,
+"top": 471,
+"bite": 0.8,
+"secs": 2.6,
+"heard": "スタジアムが燃えている! うー!",
+"match": 0.96
+},
+"goal-5": {
+"pitch": 421,
+"top": 558,
+"bite": 5.1,
+"secs": 2.4,
+"heard": "ネットが揺れたー!",
+"match": 1.0
+},
+"shot-3": {
+"pitch": 453,
+"top": 480,
+"bite": 2.7,
+"secs": 2.11,
+"heard": "振り抜いたー!",
+"match": 1.0
+},
+"Blocked-3": {
+"pitch": 364,
+"top": 490,
+"bite": 2.2,
+"secs": 2.29,
+"heard": "壁が高い!",
+"match": 1.0
+},
+"three-1": {
+"pitch": 462,
+"top": 508,
+"bite": 2.9,
+"secs": 3.77,
+"heard": "絶好調だー! 乗ってきたぞー!",
+"match": 1.0
+},
+"rain-0": {
+"pitch": 462,
+"top": 511,
+"bite": 1.5,
+"secs": 3.67,
+"heard": "雨だー!雨が降ってきたぞー!",
+"match": 1.0
+},
+"slump-0": {
+"pitch": 533,
+"top": 585,
+"bite": 5.1,
+"secs": 4.0,
+"heard": "どうしたー?落ち着いていけー!",
+"match": 1.0
+}
+}
