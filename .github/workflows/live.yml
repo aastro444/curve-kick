@@ -7,13 +7,13 @@ on:
 permissions:
   contents: write
 jobs:
-  perform:
+  design:                                      # new voices first: scream a reference and keep the best
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        who: [kenji, goro, taiga, tetsu, raizo, hayate]
+        who: [tetsu, raizo, hayate]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -21,10 +21,34 @@ jobs:
       - run: |
           pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
           pip install -q qwen-tts soundfile faster-whisper
-      - run: python -u live/perform.py ${{ matrix.who }}
+      - run: python -u live/perform.py ${{ matrix.who }} design
+      - uses: actions/upload-artifact@v5
+        with: {name: "voice-${{ matrix.who }}", path: "live/takes/${{ matrix.who }}*"}
+  perform:                                     # then every man's lines, shared between three machines
+    needs: design
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        who: [kenji, goro, taiga, tetsu, raizo, hayate]
+        part: [0, 1, 2]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - run: |
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q qwen-tts soundfile faster-whisper
+      - uses: actions/download-artifact@v5
+        with: {path: live/takes, pattern: "voice-*", merge-multiple: true}
+      - run: touch /tmp/start && python -u live/perform.py ${{ matrix.who }} ${{ matrix.part }}/3
+      - run: mkdir -p out && find live/takes -name "${{ matrix.who }}*" -newer /tmp/start -exec cp {} out/ \;
+        if: always()
       - uses: actions/upload-artifact@v5
         if: always()
-        with: {name: "takes-${{ matrix.who }}", path: "live/takes/${{ matrix.who }}*", if-no-files-found: ignore}
+        with: {name: "takes-${{ matrix.who }}-${{ matrix.part }}", path: out, if-no-files-found: ignore}
   keep:
     needs: perform
     if: always()
@@ -33,6 +57,8 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v5
         with: {path: live/takes, pattern: "takes-*", merge-multiple: true}
+      - uses: actions/download-artifact@v5
+        with: {path: live/takes, pattern: "voice-*", merge-multiple: true}
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

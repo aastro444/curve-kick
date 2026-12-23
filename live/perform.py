@@ -2,7 +2,7 @@
 import difflib, gc, json, os, re, sys, time
 import numpy as np, soundfile as sf, torch
 from qwen_tts import Qwen3TTSModel
-WHO = sys.argv[1]; OUT = 'live/takes/'; os.makedirs(OUT, exist_ok=True); torch.set_num_threads(os.cpu_count())
+WHO = sys.argv[1]; PART = sys.argv[2] if len(sys.argv) > 2 else '0/1'; OUT = 'live/takes/'; os.makedirs(OUT, exist_ok=True); torch.set_num_threads(os.cpu_count())
 MEN = {
  'kenji': 'A Japanese man in his forties, a famous live football commentator, SCREAMING at the top of his lungs into a headset microphone as a last-minute goal goes in. Explosive, ecstatic, hoarse, raspy, voice cracking with emotion, very loud, fast, breathless, huge pitch swings, long roaring vowels. Not calm, not reading: completely losing control with passion.',
  'goro': 'A Japanese man in his fifties with a deep, powerful, gravelly voice, a veteran football commentator ROARING with passion at a packed stadium. Extremely loud, chesty, hoarse shouting, wild excitement, drawn-out roaring vowels, rising pitch, urgent and breathless, bursting with emotion.',
@@ -56,13 +56,16 @@ def hear(x, sr, text):
 def worth(s, r): return min(r, .75) * 2 + min(s['pitch'], 380) / 380 + min(s['top'], 520) / 520 + np.clip(s['bite'] + 8, 0, 14) / 14
 log = json.load(open(f'{OUT}{WHO}.json')) if os.path.exists(f'{OUT}{WHO}.json') else {}; best = None
 if 'chosen' in log:                            # the voice exists: only the lines it has not performed yet
-    x, sr = sf.read(f"{OUT}{WHO}-ref{log['chosen']}.flac", dtype='float32'); best = (0, x, sr, log['chosen']); LINES = {k: v for k, v in LINES.items() if k not in log and not os.path.exists(f'{OUT}{WHO}-{k.replace(chr(32), chr(95))}.flac')}; m = None
+    x, sr = sf.read(f"{OUT}{WHO}-ref{log['chosen']}.flac", dtype='float32'); log = {**log}; best = (0, x, sr, log['chosen']); LINES = {k: v for k, v in LINES.items() if k not in log and not os.path.exists(f'{OUT}{WHO}-{k.replace(chr(32), chr(95))}.flac')}; m = None; i, n = map(int, PART.split('/')) if '/' in PART else (0, 1); LINES = dict(list(LINES.items())[i::n]); log = {}
 else: m = load('VoiceDesign')
 for k in range(0 if best else 5):
     torch.manual_seed(100 + k); t0 = time.time(); w, sr = m.generate_voice_design(text=REF, language='Japanese', instruct=MEN[WHO], max_new_tokens=190); x = trim(w[0]); s = shout(x, sr); h, r = hear(x, sr, REF); v = worth(s, r); print('ref', k, s, round(r, 2), round(v, 2), h, round(time.time() - t0), 's', flush=True)
     sf.write(f'{OUT}{WHO}-ref{k}.flac', x, sr); log[f'ref{k}'] = dict(s, heard=h, match=round(r, 2))
     if s['secs'] > 3 and (best is None or v > best[0]): best = (v, x, sr, k)
-log['chosen'] = best[3]; del m; gc.collect(); m = load('Base'); prompt = m.create_voice_clone_prompt(ref_audio=(best[1], best[2]), ref_text=REF, x_vector_only_mode=False); start = time.time()
+if PART == 'design':                            # only settle on the voice; the lines are shared out between several machines afterwards
+    if m is not None: log['chosen'] = best[3]; json.dump(log, open(f'{OUT}{WHO}.json', 'w'), ensure_ascii=False, indent=0)
+    sys.exit()
+del m; gc.collect(); m = load('Base'); prompt = m.create_voice_clone_prompt(ref_audio=(best[1], best[2]), ref_text=REF, x_vector_only_mode=False); start = time.time()
 for name, text in LINES.items():
     top = None
     for k in range(3 if text.count('ー') > 5 else 2):
@@ -70,4 +73,4 @@ for name, text in LINES.items():
         torch.manual_seed(k * 7 + 1); w, sr = m.generate_voice_clone(text=text, language='Japanese', voice_clone_prompt=prompt, max_new_tokens=100); x = trim(w[0]); s = shout(x, sr); h, r = hear(x, sr, text); v = worth(s, r) - max(0, s['secs'] - 5.5)
         if top is None or v > top[0]: top = (v, x, sr, dict(s, heard=h, match=round(r, 2)))
     sf.write(f'{OUT}{WHO}-{name.replace(" ", "_")}.flac', top[1], top[2]); log[name] = top[3]; print(name, top[3], round((time.time() - start) / 60, 1), 'min', flush=True)
-    json.dump(log, open(f'{OUT}{WHO}.json', 'w'), ensure_ascii=False, indent=0)
+    json.dump(log, open(f'{OUT}{WHO}.part{PART[0]}.json', 'w'), ensure_ascii=False, indent=0)
