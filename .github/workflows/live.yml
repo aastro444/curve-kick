@@ -26,7 +26,7 @@ jobs:
         with: {name: "voice-${{ matrix.who }}", path: "live/takes/${{ matrix.who }}*"}
   perform:                                     # then every man's lines, shared between three machines
     needs: design
-    if: always()
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:

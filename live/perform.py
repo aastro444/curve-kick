@@ -58,7 +58,8 @@ log = json.load(open(f'{OUT}{WHO}.json')) if os.path.exists(f'{OUT}{WHO}.json') 
 if 'chosen' in log:                            # the voice exists: only the lines it has not performed yet
     x, sr = sf.read(f"{OUT}{WHO}-ref{log['chosen']}.flac", dtype='float32'); log = {**log}; best = (0, x, sr, log['chosen']); LINES = {k: v for k, v in LINES.items() if k not in log and not os.path.exists(f'{OUT}{WHO}-{k.replace(chr(32), chr(95))}.flac')}; m = None; i, n = map(int, PART.split('/')) if '/' in PART else (0, 1); LINES = dict(list(LINES.items())[i::n]); log = {}
 else: m = load('VoiceDesign')
-for k in range(0 if best else 5):
+PICK = {'raizo': 4, 'tetsu': 2, 'hayate': 1}      # chosen by hand, so that the men differ: a deep samurai, a gravelly uncle, a high fast announcer
+for k in ([] if best else [PICK[WHO]] if WHO in PICK else range(5)):
     torch.manual_seed(100 + k); t0 = time.time(); w, sr = m.generate_voice_design(text=REF, language='Japanese', instruct=MEN[WHO], max_new_tokens=190); x = trim(w[0]); s = shout(x, sr); h, r = hear(x, sr, REF); v = worth(s, r); print('ref', k, s, round(r, 2), round(v, 2), h, round(time.time() - t0), 's', flush=True)
     sf.write(f'{OUT}{WHO}-ref{k}.flac', x, sr); log[f'ref{k}'] = dict(s, heard=h, match=round(r, 2))
     if s['secs'] > 3 and (best is None or v > best[0]): best = (v, x, sr, k)
