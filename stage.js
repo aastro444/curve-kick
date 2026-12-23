@@ -88,7 +88,7 @@ void main(){vec2 p=vW.xz;vec3 v=normalize(uEye-vW);float d=length(uEye-vW);vec4 
   float ao=1.;for(int i=0;i<16;i++){float r=uBl[i].z;if(r>0.){float q=length(p-uBl[i].xy)/r;ao*=1.-uBl[i].w*exp(-q*q*1.6);}}
   float sh=shadow(vW,vec3(0.,1.,0.))*smoothstep(.55,.62,ao);vec3 r=c*turfL(sh);
   if(uWx.y>.5){float fr=pow(1.-max(v.y,0.),4.);vec3 sk=mix(vec3(.62,.72,.84),vec3(.42,.50,.95),uNight);r=mix(r,sk,clamp(fr*(.16+.62*pud),0.,.75));      // wet turf shines, and every drop leaves a ring
-    float rg=0.;for(int i=0;i<2;i++){vec2 g=p*(3.6+float(i)*1.6)+float(i)*3.7,ci=floor(g);float h=h21(ci),t=fract(uTime*(1.1+h)+h*7.);vec2 q=fract(g)-.5-(vec2(h21(ci+3.),h21(ci+9.))-.5)*.5;rg+=smoothstep(.035,.0,abs(length(q)-t*.20))*(1.-t);}r+=sk*rg*.55*smoothstep(16.,4.,d)*(.45+.55*pud);}
+    float rg=0.;for(int i=0;i<2;i++){vec2 g=p*(3.6+float(i)*1.6)+float(i)*3.7,ci=floor(g);float h=h21(ci),t=fract(uTime*(1.1+h)+h*7.);vec2 q=fract(g)-.5-(vec2(h21(ci+3.),h21(ci+9.))-.5)*.5;rg+=smoothstep(.035,.0,abs(length(q)-t*.20))*(1.-t);}r+=sk*rg*.55*smoothstep(9.,4.,d)*(.45+.55*pud);}
   o=vec4(haze(r,vW),1.);}`],
 blade:[LIB+LINES+`
 layout(location=0)in vec2 aP;layout(location=1)in vec4 aI;uniform mat4 uVP;uniform vec4 uBall;out vec3 vC,vW;out float vT;

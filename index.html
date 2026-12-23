@@ -312,7 +312,9 @@ function shoot(tx,ty,speed,bend){
   ball.vx=dx/T+lx*4*bend/T;ball.vz=dz/T+lz*4*bend/T;ball.vy=(ty-R)/T+G*T/2;
   ball.wx=speed*.5;ball.wy=-bend*9;
   shot={speed,v:launch(tx,ty,speed,bend),bend,t:0,out:null,post:false,under:false,wallHit:false,scored:false,saved:false,wait:0};
-  for(const p of wall)if(p.j)p.at=max(.03,hypot(p.x-ball.x,p.z-ball.z)/speed-p.j/G*rnd(.75,1.1));      // they time it to meet the ball
+  /* each man in the wall goes in his own time, in a new order every kick, spread around the moment the ball gets there */
+  const order=wall.filter(p=>p.j).map(p=>[random(),p]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]),gap=order.length<4?.085:.06;
+  if(order.length){const m=order[0],t0=max(.02,hypot(m.x-ball.x,m.z-ball.z)/speed-m.j/G*.95-gap*(order.length-1)/2);order.forEach((p,i)=>p.at=t0+gap*(i+rnd(-.15,.15)))}
   S.state='fly';S.t=0;intro=0;punch=calm?0:.5;divots(speed);$('tip').className='off';sfx.kick(speed);sfx.swell();showSpeed(shot.v,1);if(PK.on)$('turn').className='';Booth.say(abs(bend)>1.5?'curl':speed>29?'hard':'shot',1);
 }
 function readSwipe(pts,ms){
