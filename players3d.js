@@ -123,6 +123,8 @@ function paint(L){
 }
 function art(L,g,bx,by){g.fillStyle=L.tone;
   if(L.art==='hoop')for(let i=0;i<9;i++){g.beginPath();for(let x=0;x<=511;x+=16){const y=by(1.50-i*.074)+4*Math.sin(x*.05+i*1.7);x?g.lineTo(x,y):g.moveTo(x,y)}for(let x=511;x>=0;x-=16)g.lineTo(x,by(1.50-i*.074)+4*Math.sin(x*.05+i*1.7)+13);g.fill()}
+  else if(L.art==='bar')for(let i=-3;i<=3;i++)g.fillRect(bx(i*.150)-16,by(1.62),32,310);
+  else if(L.art==='band')L.bands.forEach((c,i)=>{g.fillStyle=c;g.fillRect(0,by(1.075-i*.032),511,14)});
   else if(L.art==='shard')for(const[x,y,a,b]of[[-.20,1.44,.13,.10],[-.06,1.36,.10,-.12],[.09,1.47,.12,.09],[.20,1.33,-.11,.10],[-.17,1.22,.11,-.11],[.03,1.16,.13,.10],[.18,1.12,-.10,-.09],[-.09,1.03,.12,.09],[.10,1.00,.10,-.08]]){g.beginPath();g.moveTo(bx(x),by(y));g.lineTo(bx(x+a),by(y-.03));g.lineTo(bx(x+a*.35),by(y-abs_(b)-.02));g.fill()}
   else for(let i=-3;i<=3;i++)g.fillRect(bx(i*.072)-6,by(1.62),12,310)}
 const abs_=Math.abs;

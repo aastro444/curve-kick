@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Curve kick">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png">
 <title>Curve kick</title>
-<meta name="claude:search" content="A 3D soccer free kick and penalty shooting game in a sunlit stadium. Swipe up from the ball and bend the swipe to curl the shot around a defensive wall and past a diving goalkeeper. Anime style: ink outlines, flat shading, speed lines and slow-motion replays, with a score, streak multiplier, corner target and five misses. Includes a penalty shootout mode, USA against Japan, where you take your team's kicks and dive to save theirs.">
+<meta name="claude:search" content="A 3D soccer free kick and penalty shooting game in a sunlit stadium. Swipe up from the ball and bend the swipe to curl the shot around a defensive wall and past a diving goalkeeper. Anime style: ink outlines, flat shading, speed lines and slow-motion replays, with a score, streak multiplier, corner target and five misses. Four difficulty levels. Includes a penalty shootout mode between twelve countries, where you take your team's kicks and dive to save theirs.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&text=%E3%82%B4%E3%83%BC%E3%83%AB%E3%82%BB%E3%83%96%E3%83%AD%E3%83%83%E3%82%AF%E3%83%9D%E3%82%B9%E3%83%88%E9%AB%98%E3%81%84%E5%A4%96%E3%82%8C%E5%BC%B1%E3%82%AB%E3%82%AD%EF%BC%81PK%E6%88%A6%E5%8B%9D%E5%88%A9%E6%95%97&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=DotGothic16&display=swap">
 <style>
@@ -59,7 +59,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
     <div class="mul" id="mulbox" hidden><small>Streak</small><b id="mul">x2</b></div>
   </div>
   <div class="right">
-    <div class="board free"><div><small>Misses left</small><span id="balls"><i></i><i></i><i></i><i></i><i></i></span></div></div>
+    <div class="board free"><div><small>Misses left</small><span id="balls"></span></div></div>
     <button id="mute" aria-label="Sound settings" aria-pressed="false" aria-expanded="false" aria-controls="snd"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/><path class="off" d="m17 9 5 6m0-6-5 6"/></svg></button>
   </div>
 </div>
@@ -155,11 +155,14 @@ body.pens .right{margin-left:auto}body.pens #msg{top:calc(108px + env(safe-area-
 /* team cards */
 #pick{background:linear-gradient(#0b151299,#0b1512f0 60%)}
 #pick h1{font-size:clamp(46px,14vw,84px);line-height:.9}#pick h1 b{font-size:.44em}
-#teams{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;width:min(440px,100%);margin-top:10px}
-#teams button{flex:1 1 40%;max-width:200px;height:auto;margin:0;padding:12px 12px 14px;background:#fbfbf2;color:#14101f;border-radius:10px;box-shadow:0 0 0 3px #14101f,0 7px 0 #14101f,0 14px 26px #0006;font-size:30px;line-height:1.05}
-#teams button:active{transform:translateY(5px);box-shadow:0 0 0 3px #14101f,0 2px 0 #14101f}
-#teams .flag{width:100%;height:auto;margin-bottom:10px;border-radius:4px}
-#teams small{display:block;font:400 15px/1.2 "Hiragino Sans","Noto Sans JP",sans-serif;color:#5a5f7c}
+#teams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;width:min(440px,100%);margin-top:4px}
+#teams button{width:auto;height:auto;margin:0;padding:7px 7px 6px;background:#fbfbf2;color:#14101f;border-radius:8px;box-shadow:0 0 0 2px #14101f,0 4px 0 #14101f;font-size:20px;line-height:1.05;white-space:nowrap}
+#teams button:active{transform:translateY(3px);box-shadow:0 0 0 2px #14101f,0 1px 0 #14101f}#teams button.me{background:var(--sun);opacity:1}#teams button:disabled{pointer-events:none}
+#teams .flag{width:100%;height:auto;aspect-ratio:3/2;margin-bottom:5px;border-radius:3px}
+#pick{overflow-y:auto}#pick>:first-child{margin-top:auto}#rnd{height:54px;margin-top:8px}
+/* level: four side by side */
+.lvl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(360px,100%);padding:4px;gap:4px;border-radius:10px;background:#0b1512d9;box-shadow:inset 0 0 0 1px #ffffff2e}
+.sheet .lvl button{width:auto;height:44px;margin:0;border-radius:7px;background:none;box-shadow:none;color:#fff;font-size:clamp(16px,4.8vw,20px);font-weight:600}.sheet .lvl button[aria-checked=true]{background:var(--sun);color:var(--ink);font-weight:700}.sheet .lvl button[data-l=extreme][aria-checked=true]{background:var(--red);color:#fff}
 /* result */
 #pover{background:linear-gradient(#0b151200 34%,#0b1512f0 76%)}
 #pover h1{font-size:clamp(60px,17vw,110px);line-height:.85;-webkit-text-stroke:.09em #14101f;paint-order:stroke fill}#pover h1 b{font-size:.40em;margin-bottom:.25em}
@@ -173,11 +176,11 @@ body.pens .right{margin-left:auto}body.pens #msg{top:calc(108px + env(safe-area-
 <div id="speed"><small id="kmh">Ball speed</small><p><b id="mph">0</b>mph</p><i></i></div>
 <div id="cap" aria-live="polite"><svg id="capface" viewBox="0 0 120 124" data-e="calm" data-m="0" aria-hidden="true"></svg><div><p id="capja" lang="ja"></p><small id="capen"></small></div></div>
 <div id="tip"><span id="tiptext"></span><em>Keys: arrows aim, A and D curl, Space shoots</em></div>
-<section class="sheet busy" id="intro"><h1><b lang="ja">カーブキック</b>Curve kick</h1><p id="introtext">Swipe up from the ball. Bend the swipe to bend the shot.</p><button id="play" disabled>Loading</button><button id="pens" class="alt" disabled>Penalty shootout</button></section>
-<section class="sheet" id="pick" hidden role="dialog" aria-labelledby="ph"><h1 id="ph"><b lang="ja">PK戦</b>Pick your team</h1><div id="teams"></div><button id="back" class="txt">Back</button></section>
-<section class="sheet" id="pover" hidden role="dialog" aria-labelledby="poh"><h1 id="poh"></h1><div id="pres"></div><p id="pod"></p><button id="rematch">Rematch</button><button id="pmenu" class="alt">Main menu</button></section>
+<section class="sheet busy" id="intro"><h1><b lang="ja">カーブキック</b>Curve kick</h1><p id="introtext">Swipe up from the ball. Bend the swipe to bend the shot.</p><div class="lvl"></div><button id="play" disabled>Loading</button><button id="pens" class="alt" disabled>Penalty shootout</button></section>
+<section class="sheet" id="pick" hidden role="dialog" aria-labelledby="ph"><h1 id="ph"><b lang="ja">PK戦</b><span id="pht">Pick your team</span></h1><div id="teams"></div><button id="rnd" hidden>Random rival</button><button id="back" class="txt">Back</button></section>
+<section class="sheet" id="pover" hidden role="dialog" aria-labelledby="poh"><h1 id="poh"></h1><div id="pres"></div><p id="pod"></p><div class="lvl"></div><button id="rematch">Rematch</button><button id="pmenu" class="alt">Main menu</button></section>
 <div id="turn"></div>
-<section class="sheet" id="over" hidden role="dialog" aria-labelledby="oh"><h1 id="oh">Full time</h1><div class="big" id="ofs">0</div><p id="ofd"></p><button id="again">Play again</button><button id="omenu" class="alt">Main menu</button></section>
+<section class="sheet" id="over" hidden role="dialog" aria-labelledby="oh"><h1 id="oh">Full time</h1><div class="big" id="ofs">0</div><p id="ofd"></p><div class="lvl"></div><button id="again">Play again</button><button id="omenu" class="alt">Main menu</button></section>
 <style>
 /* installed on a phone: keep clear of the notch and the home bar */
 @media(display-mode:standalone){html,body{height:100vh}}
@@ -206,9 +209,19 @@ const ss=(a,b,v)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)};
 const GW=3.66, GH=2.44, R=.11, G=9.81, KZ=-.35;
 let W=0,H=0;
 const cam={x:0,y:2.4,z:0,yaw:0,f:800,hy:300,back:4.8,push:0};
-const LIVES=5, LOW=.3;      // aimed lower than this at the goal, a shot stays on the ground
-const S={score:0,best:0,kick:1,lives:LIVES,streak:0,goals:0,state:'aim',t:0};
-try{S.best=+localStorage.getItem('curvekick.best')||0}catch{}
+const LOW=.3;      // aimed lower than this at the goal, a shot stays on the ground
+/* The four levels. Free kicks: misses you start with, how fast the keeper learns (pace, add), how badly he misjudges (off), his speed (V), men added to the wall,
+   how high they jump, how often one stays down, how much of the aim line you see. Shootout: their shot speed, slow motion, how close your gloves must be (near),
+   how often they miss, how often their keeper guesses right, and his speed */
+const LEVELS={
+ easy:   {name:'Easy',   lives:6,pace:.5, add:0, off:1.35,V:.86,wall:-1,jump:.72,stay:.05,line:1,  shot:[18,20.5],slow:.34,near:1.75,miss:.17,guess:.18,pkV:6.2},
+ medium: {name:'Medium', lives:5,pace:1,  add:0, off:1,   V:1,  wall:0, jump:1,  stay:.16,line:1,  shot:[21,24],  slow:.38,near:1.45,miss:.07,guess:.33,pkV:6.9},
+ hard:   {name:'Hard',   lives:4,pace:1.2,add:4, off:.88, V:1.06,wall:1,jump:1.08,stay:.24,line:1,  shot:[22,25.5],slow:.40,near:1.30,miss:.05,guess:.48,pkV:7.6},
+ extreme:{name:'Extreme',lives:3,pace:1.5,add:10,off:.70, V:1.14,wall:1, jump:1.16,stay:.32,line:.4, shot:[24,28],  slow:.44,near:1.12,miss:.02,guess:.52,pkV:8.2}};
+let level='medium';try{const l=localStorage.getItem('curvekick.level');if(LEVELS[l])level=l}catch{}
+const D=()=>LEVELS[level],bestKey=()=>'curvekick.best'+(level==='medium'?'':'.'+level),loadBest=()=>{S.best=0;try{S.best=+localStorage.getItem(bestKey())||0}catch{}};
+const S={score:0,best:0,kick:1,lives:D().lives,streak:0,goals:0,state:'aim',t:0};
+loadBest();
 const idling=()=>S.state==='aim'||S.state==='title'||S.state==='wait'||S.state==='run'&&!keeper.go;
 /* the shootout: teams are [yours, theirs], k the kicks each has taken (1 in, 0 not). turn 0 is yours to shoot, 1 yours to save */
 const PK={on:false,team:[],k:[[],[]],turn:0,over:false,D:1};
@@ -219,24 +232,23 @@ let rec=[],replay=null,intro=0,punch=0,big=false;
 let spot,ball,wall=[],keeper,target,trail=[],swipe=null,net={x:0,y:1,a:0,v:0},bits=[],shot=null,clock=0,idle=0,cheer=0,shake=0;
 const key={on:false,x:0,y:1.6,c:0};
 
-const STAY=.16;      // how often a man in the wall keeps his feet on the ground
 /* ---------- set up a kick ---------- */
 function newKick(){
-  const pk=PK.on,n=pk?8+floor(nKicks()/2)*2:S.kick, pen=pk||n%5===0, first=!pk&&n===1;PK.turn=pk?nKicks()%2:0;
+  const pk=PK.on,n=pk?8+floor(nKicks()/2)*2:S.kick, pen=pk||n%5===0, first=!pk&&n===1;PK.turn=pk?nKicks()%2:0;const lv=D(),q=n*lv.pace+lv.add;      // q is how good the keeper is by now
   const s=first?1:random()<.5?-1:1;
   spot=pen?{x:0,z:-11}:{x:s*(first?3.6:rnd(1.5,8)),z:-(first?19:rnd(18,19+min(6,n*.5)))};
   ball={x:spot.x,y:R,z:spot.z,vx:0,vy:0,vz:0,ax:0,az:0,m:[1,0,0,0,1,0,0,0,1],wx:0,wy:0,wz:0};
   if(!pk)weather();wall=[];
   if(!pen){
-    const c=min(5,2+floor((n-1)/5)), tx=s*(GW+.3-.55*c), dx=tx-spot.x, dz=-spot.z, L=hypot(dx,dz), ux=dx/L, uz=dz/L;
+    const c=clamp(2+floor((n-1)/5)+lv.wall,2,5), tx=s*(GW+.3-.55*c), dx=tx-spot.x, dz=-spot.z, L=hypot(dx,dz), ux=dx/L, uz=dz/L;
     for(let i=0;i<c;i++){const o=(i-(c-1)/2)*.52;
-      wall.push({x:spot.x+ux*9.15+uz*o,z:spot.z+uz*9.15-ux*o,h:rnd(.96,1.05),y:0,vy:0,hit:0,j:n>2&&(n===3||random()>STAY)?rnd(2.75,3.1)+min(.3,(n-3)*.03):0,at:.1,k:(i*2+n)%5,n:2+(i*5+n*3)%21,ph:random()*6});}
+      wall.push({x:spot.x+ux*9.15+uz*o,z:spot.z+uz*9.15-ux*o,h:rnd(.96,1.05),y:0,vy:0,hit:0,j:n>2&&(n===3||random()>lv.stay)?(rnd(2.75,3.1)+min(.3,(n-3)*.03))*lv.jump:0,at:.1,k:(i*2+n)%5,n:2+(i*5+n*3)%21,ph:random()*6});}
   }
   const kx=pen?0:-s*.55;
-  keeper={x0:kx,x:kx,hx:kx,hy:1.1,go:false,vy:0,delay:max(.17,.25-.004*n),V:min(5.5,4.3+.05*n),read:min(.65,.05+.028*n),guess:null,land:false,mx:0,load:0,post:0,ph:rnd(0,9)};
+  keeper={x0:kx,x:kx,hx:kx,hy:1.1,go:false,vy:0,delay:max(.15,.25-.004*q),V:min(5.6,4.3+.05*q)*lv.V,read:min(.8,.05+.028*q),guess:null,land:false,mx:0,load:0,post:0,ph:rnd(0,9)};
   /* he always goes for it at full speed. What improves with the level is how well he judges the shot, not how fast he wakes up */
-  const off=max(.42,1.75-.062*n),bell=()=>(random()+random()+random()-1.5)*1.35;keeper.ex=bell()*off;keeper.ey=bell()*off*.7;
-  if(pen)keeper.guess={right:random()<min(.55,.24+n*.012),x:random()<.22?0:(random()<.5?-1:1)*rnd(2,2.8),y:rnd(.5,1.6)};
+  const off=max(.42,1.75-.062*q)*lv.off,bell=()=>(random()+random()+random()-1.5)*1.35;keeper.ex=bell()*off;keeper.ey=bell()*off*.7;
+  if(pen)keeper.guess={right:random()<min(.65,.24+q*.012),x:random()<.22?0:(random()<.5?-1:1)*rnd(2,2.8),y:rnd(.5,1.6)};
   const tx=first?1:random()<.5?-1:1;
   target=pk?{x:99,y:0,r:0,hit:0}:{x:tx*2.95,y:first||random()<.55?1.85:.6,r:.46,hit:0};
   trail=[];rec=[];replay=null;shot=null;net.a=net.v=net.e=0;S.state='aim';S.t=0;idle=0;intro=calm?0:1;key.c=0;key.x=0;key.y=1.6;
@@ -251,13 +263,13 @@ function setPens(){
   const t=PK.turn,n=PK.k[t].length;keeper.look=PK.team[1-t].gk;keeper.x=keeper.x0=keeper.hx=0;
   if(t){                                         // they shoot, you save
     keeper.user=true;keeper.guess=null;PK.D=rnd(.95,1.15);PK.hold=n?.65:2.3;S.state='wait';
-    const m=random(),side=random()<.5?-1:1;PK.aim=m<.11?{x:rnd(-.5,.5),y:rnd(.6,1.7)}:m<.18?(random()<.5?{x:side*rnd(3.85,4.4),y:rnd(.5,1.8)}:{x:side*rnd(.6,2.8),y:rnd(2.75,3.3)}):{x:side*rnd(1.7,3.2),y:rnd(.25,2.0)};
-  }else{keeper.V=6.9;keeper.early=true;keeper.guess={right:random()<.33,x:random()<.18?0:(random()<.5?-1:1)*rnd(2,2.8),y:rnd(.5,1.6)}}
+    const m=random(),side=random()<.5?-1:1;PK.aim=m<.11?{x:rnd(-.5,.5),y:rnd(.6,1.7)}:m<.11+D().miss?(random()<.5?{x:side*rnd(3.85,4.4),y:rnd(.5,1.8)}:{x:side*rnd(.6,2.8),y:rnd(2.75,3.3)}):{x:side*rnd(1.7,3.2),y:rnd(.25,2.0)};
+  }else{keeper.V=D().pkV;keeper.early=true;keeper.guess={right:random()<D().guess,x:random()<.18?0:(random()<.5?-1:1)*rnd(2,2.8),y:rnd(.5,1.6)}}
   $('tiptext').textContent=n?'':t?'Slide your finger to move his gloves. Get them to the red mark.':'Swipe up from the ball to shoot.';$('tip').className=n?'off':'';
   $('cut').className='';const u=$('turn');u.textContent=t?'You are in goal':'You shoot';u.className=t?'show def':'show';
 }
 /* their shot. It gets a little quicker as the shootout goes on */
-function strike(){const m=PK.aim,n=PK.k[1].length;S.state='aim';shoot(m.x,m.y,rnd(21,24)+min(4,n*.5),rnd(-.5,.5))}
+function strike(){const m=PK.aim,n=PK.k[1].length;S.state='aim';shoot(m.x,m.y,rnd(...D().shot)+min(4,n*.5),rnd(-.5,.5))}
 /* Your keeper: his gloves go where your finger sends them, and you can change your mind until the ball arrives.
    dv is that spot in the goal. He sets off the moment the ball is struck */
 const inGoal=()=>PK.on&&PK.turn&&(S.state==='wait'||S.state==='run'||S.state==='fly'&&!shot.out);
@@ -267,7 +279,7 @@ const diveBy=(dx,dy)=>{const L=hypot(dx,dy)||1,u=dx/L,v=-dy/L;abs(u)<.34&&v>0?di
 function arrival(){const b=ball,t=(KZ-b.z)/max(1,b.vz);return{t,x:b.x+b.vx*t+.5*b.ax*t*t,y:max(.15,b.y+b.vy*t-.5*G*t*t)}}
 function diveMove(dt){
   const k=keeper,d=k.dv;if(!d||S.state!=='fly')return;let tx=d.x,ty=d.y;const a=arrival();
-  if(a.t>0&&abs(a.x)<3.7){const n=1-ss(.4,1.45,hypot(a.x-tx,(a.y-ty)*.7));tx=lerp(tx,clamp(a.x,-3.5,3.5),n*.85);ty=lerp(ty,min(a.y,2.45),n*.85)}      // close is good enough
+  if(a.t>0&&abs(a.x)<3.7){const n=1-ss(.4,D().near,hypot(a.x-tx,(a.y-ty)*.7));tx=lerp(tx,clamp(a.x,-3.5,3.5),n*.85);ty=lerp(ty,min(a.y,2.45),n*.85)}      // close is good enough
   const dx=tx-k.hx,dy=ty-k.hy,L=hypot(dx,dy),m=min(L,6.4*ss(-.04,.10,shot.t)*dt);
   if(L>.01){k.hx+=dx/L*m;k.hy+=dy/L*m;k.mx=lerp(k.mx,dx/L*m/dt,.06);k.vy=lerp(k.vy,dy/L*m/dt,.06)}if(abs(k.hx-k.x0)>.12||abs(ty-1.05)>.6)k.go=true;
 }
@@ -290,7 +302,7 @@ function hud(){
   if(PK.on)return pkHud();
   $('score').textContent=S.score;$('best').textContent=max(S.best,S.score);
   const m=mult();$('mulbox').hidden=m<2;$('mul').textContent='x'+m;
-  [...$('balls').children].forEach((e,i)=>e.className=i<S.lives?'':'x');
+  const b=$('balls');if(b.children.length!==D().lives)b.innerHTML='<i></i>'.repeat(D().lives);[...b.children].forEach((e,i)=>e.className=i<S.lives?'':'x');
 }
 const mult=()=>S.streak>=6?3:S.streak>=3?2:1;
 
@@ -455,7 +467,7 @@ function result(kind){
     if(shot.under){p+=75;ex.push('Under the wall')}
     if(shot.post){p+=50;ex.push('In off the post')}
     big=ex.length>0||S.streak>1;p*=m;S.score+=p;S.goals++;S.streak++;S.fast=max(S.fast||0,shot.v);note='+'+p+(ex.length?' · '+ex.join(' · '):'');
-    if(S.streak%3===0&&S.lives<LIVES){S.lives++;ex.push('Miss back');note='+'+p+' · '+ex.join(' · ')}
+    if(S.streak%3===0&&S.lives<D().lives){S.lives++;ex.push('Miss back');note='+'+p+' · '+ex.join(' · ')}
     S.slip=0;cheer=1;sfx.cheer();sfx.win();Booth.say(S.streak===3?'three':S.streak===6?'six':shot.bull?'bull':shot.under?'under':shot.post?'inoff':abs(shot.bend)>1.1?'bend':'goal',3);if(!calm)confetti();
   }else{
     big=false;S.streak=0;S.slip=(S.slip||0)+1;S.lives--;sfx.groan();sfx.lose();Booth.say(kind,3);
@@ -487,17 +499,17 @@ function pkCall(){const t=PK.turn,n=PK.k[0].length,m=PK.k[1].length;
   const k=!nKicks()?'pk':n===m&&n===5?'sudden':ifKick(t,1)===t?(t?'must':'match'):ifKick(t,0)===1-t?(t?'':'last'):'';if(k)Booth.say(Booth.has(k)?k:{pk:'pen',match:'wait',sudden:'last'}[k],2)}
 function pkEnd(){
   const w=decided(PK.k),T=PK.team[w],[a,b]=PK.k.map(sum);S.state='over';S.t=0;PK.over=true;showSpeed();$('msg').className='';$('turn').className='';bits=[];cheer=1;
-  $('poh').innerHTML=`<b lang="ja">${w?'敗戦':'勝利！'}</b>${T.name} wins`;$('pres').innerHTML=flag(PK.team[0])+`<span>${a} – ${b}</span>`+flag(PK.team[1]);
-  $('pod').textContent=(PK.k[0].length>5?'Decided in sudden death. ':'')+'You made '+PK.saves+(PK.saves===1?' save.':' saves.');
+  $('poh').style.fontSize=`min(110px,${min(17,187/(T.name.length+5))}vw)`;$('poh').innerHTML=`<b lang="ja">${w?'敗戦':'勝利！'}</b>${T.name} wins`;$('pres').innerHTML=flag(PK.team[0])+`<span>${a} – ${b}</span>`+flag(PK.team[1]);
+  $('pod').textContent=D().name+'. '+(PK.k[0].length>5?'Decided in sudden death. ':'')+'You made '+PK.saves+(PK.saves===1?' save.':' saves.');
   $('pover').hidden=false;sfx.whistle(3);sfx.cheer();Booth.say(Booth.has('w-'+T.id)?'w-'+T.id:'full',4);if(!calm&&!w)party=clock;$('cut').className='';$('rematch').focus({preventScroll:true});
 }
 let party=-9;
-function save(){if(S.score>S.best){S.best=S.score;try{localStorage.setItem('curvekick.best',S.best)}catch{}}}
+function save(){if(S.score>S.best){S.best=S.score;try{localStorage.setItem(bestKey(),S.best)}catch{}}}
 function next(){
   if(PK.on){if(decided(PK.k)>=0)return pkEnd();S.kick++;newKick();pkCall();return}
   if(S.lives<=0){
     S.state='over';showSpeed();$('msg').className='';$('ofs').textContent=S.score;
-    $('ofd').textContent=S.goals+(S.goals===1?' goal':' goals')+' from '+S.kick+' kicks. '+(S.fast?'Fastest goal '+Math.round(S.fast*2.23694)+' mph. ':'')+(S.score>0&&S.score>=S.best?'New best.':'Best is '+S.best+'.');
+    $('ofd').textContent=D().name+'. '+S.goals+(S.goals===1?' goal':' goals')+' from '+S.kick+' kicks. '+(S.fast?'Fastest goal '+Math.round(S.fast*2.23694)+' mph. ':'')+(S.score>0&&S.score>=S.best?'New best.':'Best is '+S.best+'.');
     $('over').hidden=false;sfx.whistle(3);Booth.say(S.score>0&&S.score>=S.best?'best':'full',4);$('again').focus({preventScroll:true});return}
   S.kick++;const was=skyNow;newKick();
   const w=skyNow!==was?skyNow.split(',')[1]||(skyNow.startsWith('sunset')?'sunset':''):'';      // what is there to say before this one
@@ -513,13 +525,22 @@ const SKIES=[['day',''],['sunset',''],['day','rain'],['day','snow']];let skyNow=
 function weather(){const w=PK.on?['night',PK.wx||'']:SKIES[floor((S.kick-1)/5)%4],k=w.join();if(k===skyNow)return;skyNow=k;Stage.sky(...w);sfx.rain(w[1]==='rain');steady=false;seen=0;was=null}
 function venue(){const pk=PK.on;if(pk){const w=['','rain','snow'].filter(x=>x!==PK.wx);PK.wx=w[floor(random()*w.length)]}weather();Stage.fans(pk?PK.team.map(T=>({looks:T.looks,shirts:T.fans,flag:T.flag})):null,fanPose,pk?PK.team.map(T=>T.id).join():'')}
 function toMenu(){
-  Booth.quiet();PK.on=false;S.mode='';$('cut').className='';venue();Object.assign(S,{score:0,kick:1,lives:LIVES,streak:0,goals:0,fast:0,slip:0});for(const i of['pick','over','pover'])$(i).hidden=true;panel(false);bits=[];cheer=0;
+  Booth.quiet();PK.on=false;S.mode='';$('cut').className='';venue();Object.assign(S,{score:0,kick:1,lives:D().lives,streak:0,goals:0,fast:0,slip:0});for(const i of['pick','over','pover'])$(i).hidden=true;panel(false);bits=[];cheer=0;
   newKick();$('tip').className='off';intro=0;S.state='title';Stage.plant(spot);document.body.className='title';$('intro').hidden=false;
 }
 $('omenu').onclick=$('pmenu').onclick=$('quit').onclick=toMenu;$('rematch').onclick=()=>startPens(...PK.ids);
-$('pens').onclick=()=>{sfx.boot();$('intro').hidden=true;$('pick').hidden=false};$('back').onclick=()=>{$('pick').hidden=true;$('intro').hidden=false};
-TEAMS.forEach((T,i)=>{const e=document.createElement('button');e.innerHTML=flag(T)+T.name+`<small lang="ja">${T.ja}</small>`;e.onclick=()=>{let o=floor(random()*(TEAMS.length-1));if(o>=i)o++;startPens(i,o)};$('teams').append(e)});
-$('again').onclick=()=>{Object.assign(S,{score:0,kick:1,lives:LIVES,streak:0,goals:0,fast:0,slip:0});$('over').hidden=true;newKick();sfx.whistle(1);Booth.say('start',5)};
+$('pens').onclick=()=>{sfx.boot();$('intro').hidden=true;picking(-1);$('pick').hidden=false};$('back').onclick=()=>{if(mine>=0)return picking(-1);$('pick').hidden=true;$('intro').hidden=false};
+/* first your team, then who you play */
+let mine=-1;
+function picking(i){mine=i;const on=i>=0;$('pht').textContent=on?'Pick your rival':'Pick your team';$('rnd').hidden=!on;[...$('teams').children].forEach((e,n)=>{e.className=n===i?'me':'';e.disabled=n===i})}
+TEAMS.forEach((T,i)=>{const e=document.createElement('button');e.innerHTML=flag(T)+T.name;if(T.name.length>9)e.style.fontSize='clamp(14px,4.4vw,19px)';e.onclick=()=>mine<0?picking(i):startPens(mine,i);$('teams').append(e)});
+$('rnd').onclick=()=>{let o=floor(random()*(TEAMS.length-1));if(o>=mine)o++;startPens(mine,o)};
+function setLevel(l){level=l;try{localStorage.setItem('curvekick.level',l)}catch{}loadBest();if(S.state==='title')S.lives=D().lives;for(const b of document.querySelectorAll('.lvl button')){const on=b.dataset.l===l;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1}hud()}
+for(const g of document.querySelectorAll('.lvl')){g.setAttribute('role','radiogroup');g.setAttribute('aria-label','Difficulty');
+  for(const l in LEVELS){const b=document.createElement('button');b.textContent=LEVELS[l].name;b.dataset.l=l;b.setAttribute('role','radio');b.onclick=()=>setLevel(l);g.append(b)}
+  g.onkeydown=e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();e.stopPropagation();const K=Object.keys(LEVELS);setLevel(K[(K.indexOf(level)+d+4)%4]);g.querySelector('[aria-checked=true]').focus()}}
+setLevel(level);
+$('again').onclick=()=>{Object.assign(S,{score:0,kick:1,lives:D().lives,streak:0,goals:0,fast:0,slip:0});$('over').hidden=true;newKick();sfx.whistle(1);Booth.say('start',5)};
 const CONF=[[.9,.03,.05],[1.2,.75,.05],[.95,.95,.95],[.1,.35,.8]];
 function confetti(near){for(let i=0;i<(near?90:240);i++)bits.push({x:rnd(-8,8)*(near?.6:1),y:rnd(5,11)*(near?.6:1),z:near?rnd(-16.5,-12):rnd(-6,5),vx:rnd(-.6,.6),vy:rnd(-2.4,-1.1),vz:rnd(-.5,.5),r:rnd(0,6),vr:rnd(-6,6),w:rnd(.045,.085),c:CONF[i%4],life:7,air:1})}
 function divots(v){for(let i=0;i<34;i++){const a=rnd(-1,1),k=rnd(.2,1);bits.push({x:ball.x+rnd(-.1,.1),y:.03,z:ball.z+rnd(-.08,.08),vx:a*1.7+(ball.vx/v)*2*k,vy:rnd(.8,3.4)*k,vz:rnd(-.6,2.4),r:rnd(0,6),vr:rnd(-9,9),w:rnd(.006,.022),c:i%4?[.09,.20,.03]:[.13,.085,.04],life:1.3})}}
@@ -699,7 +720,7 @@ function sprites(){
   for(const b of bits)o.push([b.x,b.y,b.z,b.w,...b.c,min(1,b.life*2),b.r,b.air?.25+.75*abs(cos(b.r*1.7)):.6,0,0]);
   if(S.state==='aim'){
     let a=null;if(key.on)a=[key.x,key.y,23,key.c];else if(swipe&&swipe.p.length>1)a=readSwipe(swipe.p,320);
-    if(a){const f=flight(...a,26);f.forEach((p,i)=>{if(i<25)o.push(soft(...p,.055*(1-i*.012),[1.5,1.3,.5],.95-i*.022,2))});const e=f[25];o.push(soft(...e,.20,[1.6,1.25,.2],.28),soft(...e,.10,[1.8,1.5,.5],.9,2))}
+    if(a){const f=flight(...a,26),L=D().line;f.forEach((p,i)=>{if(i<25*L)o.push(soft(...p,.055*(1-i*.012),[1.5,1.3,.5],.95-i*.022,2))});const e=f[25];if(L===1)o.push(soft(...e,.20,[1.6,1.25,.2],.28),soft(...e,.10,[1.8,1.5,.5],.9,2))}
   }
   return o;
 }
@@ -778,7 +799,7 @@ function tick(dt){
   else if(S.state==='over'&&PK.over&&party>0&&clock-party<9&&random()<dt*1.1)confetti(true);
   else if(S.state==='fly'){
     const near=!calm&&!shot.out&&ball.z>-3.6&&abs(ball.x)<4.6&&ball.y<3.2&&ball.vz>4;
-    acc+=dt*(keeper.user&&!shot.out?.38:near?.4:1);while(acc>1/240){step(1/240);acc-=1/240}
+    acc+=dt*(keeper.user&&!shot.out?D().slow:near?.4:1);while(acc>1/240){step(1/240);acc-=1/240}
     trail.push([ball.x,ball.y,ball.z]);if(trail.length>26||shot.out&&trail.length>2)trail.splice(0,shot.out?2:1);
     if(rec.length<420)rec.push({T:clock,t:S.t,b:[ball.x,ball.y,ball.z],m:[...ball.m],k:{x0:keeper.x0,hx:keeper.hx,hy:keeper.hy,go:keeper.go,land:keeper.land,load:keeper.load,post:keeper.post,won:keeper.won},w:wall.map(p=>p.y),n:[net.a,net.e],out:shot.scored});
     if(!calm){const go=clamp((ball.z-spot.z)*.2,0,3.2);if(!shot.wallHit)cam.push+=(max(cam.push,go)-cam.push)*(1-exp(-dt*6));moveCam()}
@@ -796,7 +817,7 @@ function frame(t){
 }
 const dpr=()=>min(2,devicePixelRatio||1);
 function size(){const q=cv.parentNode.getBoundingClientRect(),d=dpr();if(!q.width||!q.height)return;W=q.width;H=q.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);if(Stage.ok){Stage.size(W,H,d*scaleNow);if(spot){place();plantGrass()}}}
-self.curveKick={S,step,shoot,newKick,tick,draw,get shot(){return shot},get spot(){return spot},get target(){return target},get ball(){return ball},get keeper(){return keeper},get wall(){return wall},fromSwipe,P,PK,startPens,toMenu,dive,diveBy,arrival,next};
+self.curveKick={S,step,shoot,newKick,tick,draw,get shot(){return shot},get spot(){return spot},get target(){return target},get ball(){return ball},get keeper(){return keeper},get wall(){return wall},fromSwipe,P,PK,LEVELS,setLevel,startPens,toMenu,dive,diveBy,arrival,next};
 const play=()=>{sfx.boot();$('intro').hidden=true;document.body.className='';PK.on=false;S.state='aim';newKick();sfx.whistle(1);Booth.say('start',2);cv.focus({preventScroll:true})};
 $('play').onclick=play;
 const start=async d=>{
