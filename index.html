@@ -206,7 +206,7 @@ const ss=(a,b,v)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)};
 const GW=3.66, GH=2.44, R=.11, G=9.81, KZ=-.35;
 let W=0,H=0;
 const cam={x:0,y:2.4,z:0,yaw:0,f:800,hy:300,back:4.8,push:0};
-const LIVES=5;
+const LIVES=5, LOW=.3;      // aimed lower than this at the goal, a shot stays on the ground
 const S={score:0,best:0,kick:1,lives:LIVES,streak:0,goals:0,state:'aim',t:0};
 try{S.best=+localStorage.getItem('curvekick.best')||0}catch{}
 const idling=()=>S.state==='aim'||S.state==='title'||S.state==='wait'||S.state==='run'&&!keeper.go;
@@ -219,6 +219,7 @@ let rec=[],replay=null,intro=0,punch=0,big=false;
 let spot,ball,wall=[],keeper,target,trail=[],swipe=null,net={x:0,y:1,a:0,v:0},bits=[],shot=null,clock=0,idle=0,cheer=0,shake=0;
 const key={on:false,x:0,y:1.6,c:0};
 
+const STAY=.16;      // how often a man in the wall keeps his feet on the ground
 /* ---------- set up a kick ---------- */
 function newKick(){
   const pk=PK.on,n=pk?8+floor(nKicks()/2)*2:S.kick, pen=pk||n%5===0, first=!pk&&n===1;PK.turn=pk?nKicks()%2:0;
@@ -229,7 +230,7 @@ function newKick(){
   if(!pen){
     const c=min(5,2+floor((n-1)/5)), tx=s*(GW+.3-.55*c), dx=tx-spot.x, dz=-spot.z, L=hypot(dx,dz), ux=dx/L, uz=dz/L;
     for(let i=0;i<c;i++){const o=(i-(c-1)/2)*.52;
-      wall.push({x:spot.x+ux*9.15+uz*o,z:spot.z+uz*9.15-ux*o,h:rnd(.96,1.05),y:0,vy:0,hit:0,j:n>2?rnd(2.75,3.1)+min(.3,(n-3)*.03):0,at:.1,k:(i*2+n)%5,n:2+(i*5+n*3)%21,ph:random()*6});}
+      wall.push({x:spot.x+ux*9.15+uz*o,z:spot.z+uz*9.15-ux*o,h:rnd(.96,1.05),y:0,vy:0,hit:0,j:n>2&&(n===3||random()>STAY)?rnd(2.75,3.1)+min(.3,(n-3)*.03):0,at:.1,k:(i*2+n)%5,n:2+(i*5+n*3)%21,ph:random()*6});}
   }
   const kx=pen?0:-s*.55;
   keeper={x0:kx,x:kx,hx:kx,hy:1.1,go:false,vy:0,delay:max(.17,.25-.004*n),V:min(5.5,4.3+.05*n),read:min(.65,.05+.028*n),guess:null,land:false,mx:0,load:0,post:0,ph:rnd(0,9)};
@@ -240,7 +241,7 @@ function newKick(){
   target=pk?{x:99,y:0,r:0,hit:0}:{x:tx*2.95,y:first||random()<.55?1.85:.6,r:.46,hit:0};
   trail=[];rec=[];replay=null;shot=null;net.a=net.v=net.e=0;S.state='aim';S.t=0;idle=0;intro=calm?0:1;key.c=0;key.x=0;key.y=1.6;
   $('msg').className='';$('replay').className='';
-  $('tiptext').textContent=pen?'Penalty. No wall, but the keeper guesses early.':n===1?'Swipe up from the ball. Bend the swipe to bend the shot.':n===2?'A faster swipe is a harder shot. A slower one clears the wall.':n===3?'The wall jumps now. Go over, around, or sneak it under.':n===4?'Score 3 in a row to win back a miss.':n===6?'The sun is going down.':n===11?'Here comes the rain.':n===16?'Snow! Out comes the orange ball.':'';
+  $('tiptext').textContent=pen?'Penalty. No wall, but the keeper guesses early.':n===1?'Swipe up from the ball. Bend the swipe to bend the shot.':n===2?'A faster swipe is a harder shot. A slower one clears the wall.':n===3?'The wall jumps now. Stop your swipe on the grass to roll it under them.':n===4?'Score 3 in a row to win back a miss.':n===6?'The sun is going down.':n===11?'Here comes the rain.':n===16?'Snow! Out comes the orange ball.':'';
   $('tip').className=$('tiptext').textContent?'':'off';
   if(pk){setPens();if(nKicks()&&!calm)intro=.5;for(const b of bits)b.life=min(b.life,.7);Booth.ease()}      // straight on to the next kick
   showSpeed();cam.push=0;place();if(!pk)Stage.moveTarget(target);plantGrass();hud();
@@ -309,9 +310,9 @@ function shoot(tx,ty,speed,bend){
   if(S.state!=='aim')return;
   const dx=tx-ball.x,dz=-ball.z,L=hypot(dx,dz),T=L/speed,lx=dz/L,lz=-dx/L;
   ball.ax=-lx*8*bend/T**2;ball.az=-lz*8*bend/T**2;
-  ball.vx=dx/T+lx*4*bend/T;ball.vz=dz/T+lz*4*bend/T;ball.vy=(ty-R)/T+G*T/2;
-  ball.wx=speed*.5;ball.wy=-bend*9;
-  shot={speed,v:launch(tx,ty,speed,bend),bend,t:0,out:null,post:false,under:false,wallHit:false,scored:false,saved:false,wait:0};
+  ball.vx=dx/T+lx*4*bend/T;ball.vz=dz/T+lz*4*bend/T;const low=ty<LOW;ball.vy=low?0:(ty-R)/T+G*T/2;
+  ball.wx=low?speed/R*.6:speed*.5;ball.wy=-bend*9;
+  shot={low,speed,v:launch(tx,ty,speed,bend),bend,t:0,out:null,post:false,under:false,wallHit:false,scored:false,saved:false,wait:0};
   /* each man in the wall goes in his own time, in a new order every kick, spread around the moment the ball gets there */
   const order=wall.filter(p=>p.j).map(p=>[random(),p]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]),gap=order.length<4?.085:.06;
   if(order.length){const m=order[0],t0=max(.02,hypot(m.x-ball.x,m.z-ball.z)/speed-m.j/G*.95-gap*(order.length-1)/2);order.forEach((p,i)=>p.at=t0+gap*(i+rnd(-.15,.15)))}
@@ -322,25 +323,26 @@ function readSwipe(pts,ms){
   if(dy>-H*.09||L<50)return null;
   let d=0;for(const p of pts){const v=((p.x-o.x)*-dy+(p.y-o.y)*dx)/L;if(abs(v)>abs(d))d=v}
   let q=d/L;q=sign(q)*max(0,abs(q)-.025);
-  const D=hypot(spot.x,spot.z), t=toGoal(e.x,e.y),soft=(v,m)=>abs(v)>m?sign(v)*(m+(abs(v)-m)*.35):v;
+  const D=hypot(spot.x,spot.z);let t=toGoal(e.x,e.y);if(t.y<LOW){let a=1,b=1;while(b<6&&toGoal(o.x+dx*b,o.y+dy*b).y<R)b+=.25;for(let i=0;i<14;i++){const m=(a+b)/2;toGoal(o.x+dx*m,o.y+dy*m).y<R?a=m:b=m}t={x:toGoal(o.x+dx*b,o.y+dy*b).x,y:R}}
+  const soft=(v,m)=>abs(v)>m?sign(v)*(m+(abs(v)-m)*.35):v;
   return[clamp(soft(t.x,3.1),-9,9),clamp(t.y>1.95?1.95+(t.y-1.95)*.25:t.y,R,6),20+5.5*clamp(L/H/(ms/1000)-.4,0,2.2),clamp(q*14,-3.6,3.6)*D/20];
 }
 /* speed off the boot, in m/s, for the same numbers shoot() takes */
-function launch(tx,ty,speed,bend){const L=hypot(tx-spot.x,spot.z),T=L/speed;return hypot(speed,4*bend/T,(ty-R)/T+G*T/2)}
-function showSpeed(v,lock){const el=$('speed');if(v==null){el.className='';return}$('mph').textContent=Math.round(v*2.23694);$('kmh').textContent=lock?Math.round(v*3.6)+' km/h':'Ball speed';el.style.setProperty('--p',clamp((v-19)/16*100,4,100)+'%');el.className=lock?'show lock':'show'}
+function launch(tx,ty,speed,bend){const L=hypot(tx-spot.x,spot.z),T=L/speed;return hypot(speed,4*bend/T,ty<LOW?0:(ty-R)/T+G*T/2)}
+function showSpeed(v,lock,low){const el=$('speed');if(v==null){el.className='';return}$('mph').textContent=Math.round(v*2.23694);$('kmh').textContent=lock?Math.round(v*3.6)+' km/h':low?'Ground shot':'Ball speed';el.style.setProperty('--p',clamp((v-19)/16*100,4,100)+'%');el.className=lock?'show lock':'show'}
 function fromSwipe(pts,ms){const a=readSwipe(pts,ms);if(a)shoot(...a);return!!a}
 /* points along the flight a shot would take, for the aim preview */
-function flight(tx,ty,speed,bend,n){const dx=tx-ball.x,dz=-ball.z,L=hypot(dx,dz),T=L/speed,lx=dz/L,lz=-dx/L,o=[];for(let i=1;i<=n;i++){const u=i/n,t=u*T,k=4*bend*u*(1-u);o.push([ball.x+dx*u+lx*k,max(R,R+(ty-R)*u+G*t*(T-t)/2),ball.z+dz*u+lz*k])}return o}
+function flight(tx,ty,speed,bend,n){const dx=tx-ball.x,dz=-ball.z,L=hypot(dx,dz),T=L/speed,lx=dz/L,lz=-dx/L,o=[];for(let i=1;i<=n;i++){const u=i/n,t=u*T,k=4*bend*u*(1-u);o.push([ball.x+dx*u+lx*k,ty<LOW?R:max(R,R+(ty-R)*u+G*t*(T-t)/2),ball.z+dz*u+lz*k])}return o}
 
 /* ---------- physics ---------- */
 function segDist(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,t=clamp(((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy||1),0,1);return hypot(px-ax-dx*t,py-ay-dy*t)}
 function finish(kind){if(!shot.out){shot.out=kind;shot.wait=0;result(kind)}}
 function step(dt){
   const b=ball;shot.t+=dt;
-  b.vx+=b.ax*dt;b.vz+=b.az*dt;b.vy-=G*dt;
-  b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;
+  b.vx+=b.ax*dt;b.vz+=b.az*dt;const skim=shot.low&&!shot.out&&!shot.post;if(!skim)b.vy-=G*dt;
+  b.x+=b.vx*dt;b.y=skim?R+.035*abs(sin(shot.t*17)):b.y+b.vy*dt;b.z+=b.vz*dt;      // a ground shot skims the grass with little skips
   if(shot.out||shot.post){const f=1-.0135*hypot(b.vx,b.vy,b.vz)*dt;b.vx*=f;b.vy*=f;b.vz*=f;b.ax*=1-3*dt;b.az*=1-3*dt}      // air drag on a 430 g ball
-  if(b.y<R)turf(b,dt);
+  if(!skim&&b.y<R)turf(b,dt);
   /* wall */
   for(const p of wall){
     if(p.j&&shot.t>p.at&&!p.up){p.up=1;p.vy=p.j}
@@ -767,7 +769,7 @@ function tick(dt){
   tickDt=dt;clock+=dt;idleKeeper();if(S.state!=='over'&&S.state!=='replay')S.t+=dt;cheer=max(0,cheer-dt*(S.state==='replay'?.12:.30));shake*=exp(-dt*9);punch*=exp(-dt*7);
   if(S.state!=='replay'){net.v+=(-net.a*95-net.v*5.5)*dt;net.a=clamp(net.a+net.v*dt,-.5,1.05);net.e=(net.e||0)*exp(-dt*1.9)}
   for(const b of bits){b.life-=dt;if(b.air){b.vx+=sin(b.r+clock*3)*dt*2;b.vx*=1-dt}else b.vy-=9.8*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.r+=b.vr*dt;if(b.y<.012){b.y=.012;b.vx=b.vz=b.vy=b.vr=0;b.life=min(b.life,1.6)}}bits=bits.filter(b=>b.life>0);
-  if(S.state==='aim'){const a=swipe&&swipe.p.length>1?readSwipe(swipe.p,max(40,performance.now()-swipe.t0)):key.on?[key.x,key.y,23,key.c]:null;showSpeed(a?launch(...a):null);if(intro>0){intro=max(0,intro-dt/.75);moveCam()}if(!swipe){const was=idle;idle+=dt;if(was<9&&idle>=9)Booth.say('wait',0)}}
+  if(S.state==='aim'){const a=swipe&&swipe.p.length>1?readSwipe(swipe.p,max(40,performance.now()-swipe.t0)):key.on?[key.x,key.y,23,key.c]:null;showSpeed(a?launch(...a):null,false,a&&a[1]<LOW);if(intro>0){intro=max(0,intro-dt/.75);moveCam()}if(!swipe){const was=idle;idle+=dt;if(was<9&&idle>=9)Booth.say('wait',0)}}
   else if(S.state==='replay')stepReplay(dt);
   else if(S.state==='wait'){if(intro>0){intro=max(0,intro-dt/.75);moveCam()}if(S.t>PK.hold){S.state='run';S.t=0;sfx.swell()}}
   else if(S.state==='run'){if(S.t>=PK.D)strike()}
