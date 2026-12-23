@@ -7,7 +7,11 @@ MEN = {
  'kenji': 'A Japanese man in his forties, a famous live football commentator, SCREAMING at the top of his lungs into a headset microphone as a last-minute goal goes in. Explosive, ecstatic, hoarse, raspy, voice cracking with emotion, very loud, fast, breathless, huge pitch swings, long roaring vowels. Not calm, not reading: completely losing control with passion.',
  'goro': 'A Japanese man in his fifties with a deep, powerful, gravelly voice, a veteran football commentator ROARING with passion at a packed stadium. Extremely loud, chesty, hoarse shouting, wild excitement, drawn-out roaring vowels, rising pitch, urgent and breathless, bursting with emotion.',
  'taiga': 'A young energetic Japanese man in his late twenties, a hot-blooded live sports commentator YELLING in pure excitement, like an anime hero. Very loud, very fast, bright piercing shouting voice, voice breaking, euphoric, gasping for breath between shouts, enormous energy and dramatic pitch jumps.',
+ 'tetsu': 'A Japanese man in his sixties from Osaka, a rowdy, funny, warm-hearted uncle SHOUTING at a football match with a thick Kansai accent. Very loud, rough, throaty, gravelly smoker voice, bursting with laughter and disbelief, wildly excited, big swinging intonation. Not calm, not reading.',
+ 'raizo': 'A Japanese samurai general in his forties, BELLOWING a battle cry across a battlefield. Huge, deep, resonant, theatrical kabuki-like chest voice, fierce and heroic, extremely loud, long trembling drawn-out vowels, explosive attack on every phrase, overwhelming passion.',
+ 'hayate': 'A Japanese male live radio sports announcer in his thirties, SCREAMING at breakneck speed as a goal goes in. Extremely fast rapid-fire speech, sharp, clear, high tenor voice cracking with excitement, breathless, repeating words, pitch climbing higher and higher, completely overcome.',
 }
+SCRIPT = json.load(open('live/lines.json'))
 REF = 'ゴーーーーーール！！決まったーーー！！信じられない！なんというシュートだーーー！！'
 LINES = {
  'start-0': 'さあ行くぞーー！！キックオフだーーー！！', 'start-1': '熱い戦いの、始まりだーーー！！', 'pen-0': '来たーーー！！ペナルティキックだーー！！', 'last-0': 'もう後がないぞ！！ここで決めろーーー！！', 'wait-0': 'さあ！！どこを狙うんだーー！！',
@@ -20,6 +24,7 @@ LINES = {
  'pk-0': 'さあ！！運命の、ピーケー戦だーーー！！', 'match-0': 'これを決めれば、勝利だーーー！！', 'must-0': '止めるしかないぞーーー！！', 'sudden-0': 'サドンデス突入だーーー！！',
  'g-usa-0': 'アメリカ！！決めたーーー！！', 'g-jpn-0': 'ニッポン！！決めたーーー！！', 'w-usa-0': 'アメリカの！！勝利だーーーー！！', 'w-jpn-0': 'ニッポンの！！勝利だーーーー！！',
 }
+LINES = SCRIPT[WHO] if WHO in SCRIPT else {**LINES, **SCRIPT['std']}
 FANS = ['うおーーーーー！！', 'わあーーーーー！！', 'やったーーーー！！', 'いけーーーー！！', 'ああーーーー……。', 'うわあーーー！！', 'よっしゃーーー！！', 'いいぞーーー！！']
 FOLK = ['A Japanese man in his twenties in a football crowd, screaming with joy at the top of his lungs, hoarse.', 'A Japanese woman in her twenties in a football crowd, screaming excitedly, very loud.', 'A Japanese man in his forties in a football crowd, roaring in a deep hoarse voice, very loud.']
 def load(kind): return Qwen3TTSModel.from_pretrained(f'Qwen/Qwen3-TTS-12Hz-1.7B-{kind}', device_map='cpu', dtype=torch.float32)
@@ -51,7 +56,7 @@ def hear(x, sr, text):
 def worth(s, r): return min(r, .75) * 2 + min(s['pitch'], 380) / 380 + min(s['top'], 520) / 520 + np.clip(s['bite'] + 8, 0, 14) / 14
 log = json.load(open(f'{OUT}{WHO}.json')) if os.path.exists(f'{OUT}{WHO}.json') else {}; best = None
 if 'chosen' in log:                            # the voice exists: only the lines it has not performed yet
-    x, sr = sf.read(f"{OUT}{WHO}-ref{log['chosen']}.flac", dtype='float32'); best = (0, x, sr, log['chosen']); LINES = {k: v for k, v in LINES.items() if k not in log}; m = None
+    x, sr = sf.read(f"{OUT}{WHO}-ref{log['chosen']}.flac", dtype='float32'); best = (0, x, sr, log['chosen']); LINES = {k: v for k, v in LINES.items() if k not in log and not os.path.exists(f'{OUT}{WHO}-{k.replace(chr(32), chr(95))}.flac')}; m = None
 else: m = load('VoiceDesign')
 for k in range(0 if best else 5):
     torch.manual_seed(100 + k); t0 = time.time(); w, sr = m.generate_voice_design(text=REF, language='Japanese', instruct=MEN[WHO], max_new_tokens=190); x = trim(w[0]); s = shout(x, sr); h, r = hear(x, sr, REF); v = worth(s, r); print('ref', k, s, round(r, 2), round(v, 2), h, round(time.time() - t0), 's', flush=True)
