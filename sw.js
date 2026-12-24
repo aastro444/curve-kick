@@ -1,5 +1,5 @@
 /* Curve kick offline support. Change VERSION whenever a file changes, so phones fetch the new one. */
-const VERSION='curve-kick-aabe82e6',FILES=['./','players.js','players3d.js','stage.js','sound.js','faces.js','teams.js','manifest.webmanifest','icon-192.png','icon-180.png'];
+const VERSION='curve-kick-1549479e',FILES=['./','players.js','players3d.js','stage.js','sound.js','faces.js','teams.js','manifest.webmanifest','icon-192.png','icon-180.png'];
 /* Sound files with a fingerprint of each. They live in a cache of their own, so an update only fetches the ones that changed. The first three come along at once, a commentator when he is first picked */
 const AUDIO={'theme.mp3':'84131304','crowd.mp3':'ec46d25c','voice-kenji.mp3':'3346953e','voice-goro.mp3':'ea246ede','voice-taiga.mp3':'8b81abc3','voice-tetsu.mp3':'b6918816','voice-raizo.mp3':'63ba403f','voice-hayate.mp3':'32fe9fb8'},NOW=['theme.mp3','crowd.mp3','voice-kenji.mp3'],KEEP=['curve-kick-fonts','curve-kick-audio'];
 const tag=f=>new URL(f+'?'+AUDIO[f],self.registration.scope).href;

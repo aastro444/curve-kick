@@ -432,7 +432,8 @@ function keep(dt){
       if(abs(k.hx-k.x0)>.3)k.go=true;
     }
   }else if(k.go){                                // the dive carries on through the air, then he hits the ground and slides
-    if(!k.land){k.vy-=G*dt*.8;k.hy+=k.vy*dt;const s=sign(k.hx-k.x0);if(abs(k.mx)<1.6)k.mx=s*1.6;k.mx*=exp(-dt*1.2)}else k.mx*=exp(-dt*7);
+    if(!k.fell){k.fell=true;k.vy=min(k.vy,.5);k.mx=clamp(k.mx,-3.4,3.4)}      // his reach is spent: from here he only falls, whatever speed got his hands there
+    if(!k.land){k.vy-=G*dt;k.hy+=k.vy*dt;const s=sign(k.hx-k.x0);if(abs(k.mx)<1.6)k.mx=s*1.6;k.mx*=exp(-dt*1.2)}else k.mx*=exp(-dt*7);
     k.hx=clamp(k.hx+k.mx*dt,-4.8,4.8);if(k.hy<=.3){k.hy=.3;k.vy=0;k.land=true}}
   if(!shot.scored&&!shot.saved&&!shot.wallHit&&b.z>KZ-.3&&b.z<KZ+.25){
     const J=keeperJoints();
