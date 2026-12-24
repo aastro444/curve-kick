@@ -328,8 +328,17 @@ function shoot(tx,ty,speed,bend){
   /* each man in the wall goes in his own time, in a new order every kick, spread around the moment the ball gets there */
   const order=wall.filter(p=>p.j).map(p=>[random(),p]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]),gap=order.length<4?.085:.06;
   if(order.length){const m=order[0],t0=max(.02,hypot(m.x-ball.x,m.z-ball.z)/speed-m.j/G*.95-gap*(order.length-1)/2);order.forEach((p,i)=>p.at=t0+gap*(i+rnd(-.15,.15)))}
-  S.state='fly';S.t=0;intro=0;punch=calm?0:.5;divots(speed);$('tip').className='off';sfx.kick(speed);sfx.swell();showSpeed(shot.v,1);if(PK.on)$('turn').className='';Booth.say(low?'low':abs(bend)>1.5?'curl':speed>29&&random()<.7?'hard':'shot',1);
+  S.state='fly';S.t=0;intro=0;punch=calm?0:.5;divots(speed);$('tip').className='off';sfx.kick(speed);sfx.swell();showSpeed(shot.v,1);if(PK.on)$('turn').className='';Booth.say(low?'low':abs(bend)>1.5?'curl':speed>31&&random()<.7?'hard':'shot',1);
 }
+/* How hard he flicked, in screen heights a second: the finger's pace over its last tenth of a second, so taking time to aim first costs nothing. */
+function flickPace(pts,ms,L){
+  let best=L/ms;const n=pts.length;if(pts[0].t==null)return best*1000/H;
+  for(const win of[50,75,110]){if(win>ms)break;const from=pts[0].t+ms-win;let d=0;
+    for(let i=n-1;i>0&&pts[i].t>from;i--){const a=pts[i-1],b=pts[i],u=clamp((b.t-from)/max(1,b.t-a.t),0,1);d+=hypot(b.x-a.x,b.y-a.y)*u}
+    best=max(best,d/win)}
+  return best*1000/H}
+/* and what that is worth in m/s: it keeps climbing with the finger, only less steeply, from 45 to about 85 mph */
+const power=q=>20+18.5*(1-exp(-max(0,q-.4)/3));
 function readSwipe(pts,ms){
   const o=P(ball.x,ball.y,ball.z),e=pts[pts.length-1],dx=e.x-o.x,dy=e.y-o.y,L=hypot(dx,dy);
   if(dy>-H*.09||L<50)return null;
@@ -337,11 +346,11 @@ function readSwipe(pts,ms){
   let q=d/L;q=sign(q)*max(0,abs(q)-.025);
   const D=hypot(spot.x,spot.z);let t=toGoal(e.x,e.y);if(t.y<LOW){let a=1,b=1;while(b<6&&toGoal(o.x+dx*b,o.y+dy*b).y<R)b+=.25;for(let i=0;i<14;i++){const m=(a+b)/2;toGoal(o.x+dx*m,o.y+dy*m).y<R?a=m:b=m}t={x:toGoal(o.x+dx*b,o.y+dy*b).x,y:R}}
   const soft=(v,m)=>abs(v)>m?sign(v)*(m+(abs(v)-m)*.35):v;
-  return[clamp(soft(t.x,3.1),-9,9),clamp(t.y>1.95?1.95+(t.y-1.95)*.25:t.y,R,6),20+5.5*clamp(L/H/(ms/1000)-.4,0,2.2),clamp(q*14,-3.6,3.6)*D/20];
+  return[clamp(soft(t.x,3.1),-9,9),clamp(t.y>1.95?1.95+(t.y-1.95)*.25:t.y,R,6),power(flickPace(pts,ms,L)),clamp(q*14,-3.6,3.6)*D/20];
 }
 /* speed off the boot, in m/s, for the same numbers shoot() takes */
 function launch(tx,ty,speed,bend){const L=hypot(tx-spot.x,spot.z),T=L/speed;return hypot(speed,4*bend/T,ty<LOW?0:(ty-R)/T+G*T/2)}
-function showSpeed(v,lock,low){const el=$('speed');if(v==null){el.className='';return}$('mph').textContent=Math.round(v*2.23694);$('kmh').textContent=lock?Math.round(v*3.6)+' km/h':low?'Ground shot':'Ball speed';el.style.setProperty('--p',clamp((v-19)/16*100,4,100)+'%');el.className=lock?'show lock':'show'}
+function showSpeed(v,lock,low){const el=$('speed');if(v==null){el.className='';return}$('mph').textContent=Math.round(v*2.23694);$('kmh').textContent=lock?Math.round(v*3.6)+' km/h':low?'Ground shot':'Ball speed';el.style.setProperty('--p',clamp((v-19)/19*100,4,100)+'%');el.className=lock?'show lock':'show'}
 function fromSwipe(pts,ms){const a=readSwipe(pts,ms);if(a)shoot(...a);return!!a}
 /* points along the flight a shot would take, for the aim preview */
 function flight(tx,ty,speed,bend,n){const dx=tx-ball.x,dz=-ball.z,L=hypot(dx,dz),T=L/speed,lx=dz/L,lz=-dx/L,o=[];for(let i=1;i<=n;i++){const u=i/n,t=u*T,k=4*bend*u*(1-u);o.push([ball.x+dx*u+lx*k,ty<LOW?R:max(R,R+(ty-R)*u+G*t*(T-t)/2),ball.z+dz*u+lz*k])}return o}
@@ -715,7 +724,7 @@ const soft=(x,y,z,r,c,a,s=1)=>[x,y,z,r,c[0],c[1],c[2],a,0,1,s,0];
 function sprites(){
   const o=[];
   if(S.state==='fly'||S.state==='replay')for(let i=1;i<trail.length;i++){const a=trail[i-1],b=trail[i],t=i/trail.length;for(let k=0;k<3;k++){const u=k/3;
-    if(shot&&shot.v>26.5&&!shot.out){if(i<trail.length-16)continue;for(let m=0;m<3;m++){const w=(k+m/3)/3,q=1-(trail.length-i-w)/16,j=(1-q)*.07,x=lerp(a[0],b[0],w)+sin(i*2.1+w*6+clock*23)*j,y=lerp(a[1],b[1],w)+(1-q)*.10+cos(i*1.7+w*5+clock*19)*j,z=lerp(a[2],b[2],w);if(q<=0)continue;      // a hard one leaves fire behind it
+    if(shot&&shot.v>29.5&&!shot.out){if(i<trail.length-16)continue;for(let m=0;m<3;m++){const w=(k+m/3)/3,q=1-(trail.length-i-w)/16,j=(1-q)*.07,x=lerp(a[0],b[0],w)+sin(i*2.1+w*6+clock*23)*j,y=lerp(a[1],b[1],w)+(1-q)*.10+cos(i*1.7+w*5+clock*19)*j,z=lerp(a[2],b[2],w);if(q<=0)continue;      // a hard one leaves fire behind it
       o.push(soft(x,y,z,.07+.21*q,[1.9,.26,.03],q*q*.34),soft(x,y,z,.03+.15*q,[2.4,1.0,.10],q*q*.46));if(q>.55)o.push(soft(x,y,z,.10*q,[2.8,2.5,1.6],(q-.55)*1.4))}}
     else o.push(soft(lerp(a[0],b[0],u),lerp(a[1],b[1],u),lerp(a[2],b[2],u),R*(.25+.75*t),[1.1,1.05,.95],t*t*.13))}}
   for(const b of bits)o.push([b.x,b.y,b.z,b.w,...b.c,min(1,b.life*2),b.r,b.air?.25+.75*abs(cos(b.r*1.7)):.6,0,0]);
